@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Analysis Results - AI Resume Screener</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <span class="logo">🤖</span>
+                <div>
+                    <h1>AI Resume Screening & Job Matching System</h1>
+                    <p class="subtitle">Machine Learning-Powered Career Intelligence Platform</p>
+                </div>
+            </div>
+            <div class="badges">
+                <span class="badge primary">🐍 Python + Flask</span>
+                <span class="badge success">🧠 NLP & ML</span>
+                <span class="badge">📊 500+ Skills</span>
+                <span class="badge">💼 36+ Job Roles</span>
+                <span class="badge">🎯 Smart Matching</span>
+            </div>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('main.index') }}">🏠 Home</a></li>
+                <li><a href="{{ url_for('main.about') }}">ℹ️ About</a></li>
+                <li><a href="/analytics">📊 Analytics</a></li>
+                <li><a href="/ats-checker">✅ ATS Checker</a></li>
+            </ul>
+        </nav>
+
+        <main>
+
+                        {% if resume_tips %}
+                        <div class="section-header">
+                            <h2>📝 Resume Tips for You</h2>
+                        </div>
+                        <div class="info-card" style="background: #e8f8f5; border-left: 4px solid #27ae60;">
+                            <ul style="list-style: disc inside; color: #117a65;">
+                                {% for tip in resume_tips %}
+                                <li>{{ tip }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+            <div class="section-header">
+                <h2>📊 Resume Analysis Results</h2>
+            </div>
+
+            <!-- Resume Score Card (only shown for ATS Checker) -->
+            {% if score_result %}
+            <div class="info-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-bottom: 2rem; padding: 2rem; border-radius: 15px; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);">
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; align-items: center;">
+                    <!-- Overall Score -->
+                    <div style="text-align: center; padding: 2rem; background: rgba(255,255,255,0.15); border-radius: 12px; backdrop-filter: blur(10px);">
+                        <div style="font-size: 4em; font-weight: 800; margin-bottom: 0.5rem;">{{ score_result.overall_score|int }}<span style="font-size: 0.5em; opacity: 0.9;">/100</span></div>
+                        <div style="font-size: 1.3em; font-weight: 600; opacity: 0.95;">{{ score_result.grade }}</div>
+                        <div style="margin-top: 1rem; font-size: 0.9em; opacity: 0.85;">Your ATS Score</div>
+                    </div>
+                    
+                    <!-- Score Breakdown -->
+                    <div>
+                        <h3 style="margin-bottom: 1.5rem; font-size: 1.3em; opacity: 0.95;">📈 Detailed Breakdown</h3>
+                        <div style="display: grid; gap: 0.8rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.1); padding: 0.8rem 1.2rem; border-radius: 8px;">
+                                <span>📏 Resume Length</span>
+                                <span style="font-weight: 700; font-size: 1.1em;">{{ score_result.breakdown.length }}/15</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.1); padding: 0.8rem 1.2rem; border-radius: 8px;">
+                                <span>🏗️ Structure & Format</span>
+                                <span style="font-weight: 700; font-size: 1.1em;">{{ score_result.breakdown.structure }}/20</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.1); padding: 0.8rem 1.2rem; border-radius: 8px;">
+                                <span>🎯 Skills Diversity</span>
+                                <span style="font-weight: 700; font-size: 1.1em;">{{ score_result.breakdown.skills }}/25</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.1); padding: 0.8rem 1.2rem; border-radius: 8px;">
+                                <span>✍️ Content Quality</span>
+                                <span style="font-weight: 700; font-size: 1.1em;">{{ score_result.breakdown.quality }}/20</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.1); padding: 0.8rem 1.2rem; border-radius: 8px;">
+                                <span>🤖 ATS Compatibility</span>
+                                <span style="font-weight: 700; font-size: 1.1em;">{{ score_result.breakdown.ats }}/20</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Feedback Section -->
+                {% if score_result.feedback and score_result.feedback|length > 0 %}
+                <div style="margin-top: 2rem; padding: 1.5rem; background: rgba(255,255,255,0.15); border-radius: 10px; backdrop-filter: blur(10px);">
+                    <h4 style="margin-bottom: 1rem; font-size: 1.2em;">💡 Improvement Suggestions</h4>
+                    <ul style="list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.6rem;">
+                        {% for tip in score_result.feedback[:8] %}
+                        <li style="padding: 0.5rem 0; opacity: 0.95; font-size: 0.95em;">{{ tip }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Candidate Information -->
+            <div class="info-card">
+                <h3>👤 Candidate Information</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                    {% if name %}
+                    <div>
+                        <strong style="color: #3498db;">Name:</strong> {{ name }}
+                    </div>
+                    {% endif %}
+                    {% if email %}
+                    <div>
+                        <strong style="color: #3498db;">Email:</strong> {{ email }}
+                    </div>
+                    {% endif %}
+                    {% if phone %}
+                    <div>
+                        <strong style="color: #3498db;">Phone:</strong> {{ phone }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Extracted Skills -->
+            <div class="section-header">
+                <h2>🎯 Extracted Skills ({{ skills|length }} found)</h2>
+                {% if experience_years %}
+                <p style="font-size: 0.95em; color: #7f8c8d; margin-top: 0.5rem;">
+                    Detected Experience: <strong style="color: #3498db;">{{ experience_years }} year(s)</strong>
+                </p>
+                {% endif %}
+                {% if education %}
+                <p style="font-size: 0.95em; color: #7f8c8d; margin-top: 0.25rem;">
+                    Education: <strong style="color: #27ae60;">{{ ", ".join(education) }}</strong>
+                </p>
+                {% endif %}
+            </div>
+
+            {% if categorized_skills %}
+                {% for category, skill_list in categorized_skills.items() %}
+                <div class="skills-category">
+                    <h4>{{ category }}</h4>
+                    <div class="skills-grid">
+                        {% for skill in skill_list %}
+                        <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="skills-grid">
+                    {% for skill in skills %}
+                    <span class="skill-tag">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Job Recommendations -->
+            <div class="section-header" style="margin-top: 3rem;">
+                <h2>💼 Top Job Recommendations ({{ recommendations|length }} matches)</h2>
+                {% if experience_type %}
+                <p style="font-size: 0.95em; color: #7f8c8d; margin-top: 0.5rem;">
+                    Filtered for: 
+                    {% if experience_type == 'fresher' %}
+                    <strong>Fresher/Entry-Level Positions</strong>
+                    {% elif experience_type == 'experienced' %}
+                    <strong>Experienced Professional Positions</strong>
+                    {% else %}
+                    <strong>All Experience Levels</strong>
+                    {% endif %}
+                </p>
+                {% endif %}
+            </div>
+
+            {% if recommendations %}
+            <div class="job-recommendations">
+                {% for rec in recommendations %}
+                <div class="job-card">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                        <div style="flex: 1;">
+                            <h4>{{ rec.job.title }}</h4>
+                            <div class="company">🏢 {{ rec.job.company }}</div>
+                            <div class="location">📍 {{ rec.job.location }}</div>
+                            {% if rec.fit_level %}
+                            <div style="margin-top: 0.5rem;">
+                                <span style="display: inline-block; background: {% if 'Excellent' in rec.fit_level %}#27ae60{% elif 'Strong' in rec.fit_level %}#3498db{% elif 'Good' in rec.fit_level %}#f39c12{% else %}#95a5a6{% endif %}; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85em; font-weight: 600;">
+                                    {{ rec.fit_level }}
+                                </span>
+                                {% if rec.confidence %}
+                                <span style="display: inline-block; background: #ecf0f1; color: #2c3e50; padding: 4px 12px; border-radius: 12px; font-size: 0.85em; font-weight: 600; margin-left: 0.5rem;">
+                                    {{ rec.confidence }} Confidence
+                                </span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="match-score">
+                            {{ "%.1f"|format(rec.overall_score) }}%
+                        </div>
+                    </div>
+
+                    <p style="margin: 1rem 0; color: #7f8c8d; line-height: 1.6;">{{ rec.job.description }}</p>
+
+                    {% if rec.recommendation_reason %}
+                    <div style="padding: 0.75rem 1rem; background: #e8f8f5; border-left: 3px solid #27ae60; border-radius: 5px; margin-bottom: 1rem;">
+                        <strong style="color: #27ae60;">💡 Why this matches:</strong> 
+                        <span style="color: #2c3e50;">{{ rec.recommendation_reason }}</span>
+                    </div>
+                    {% endif %}
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0; padding: 1.2rem; background: #f8f9fa; border-radius: 8px;">
+                        <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                            <strong style="color: #2c3e50; font-size: 0.9em; margin-bottom: 0.3rem;">💰 Salary Range</strong>
+                            <span style="color: #27ae60; font-weight: 700; font-size: 1.05em; letter-spacing: 0.3px;">{{ rec.job.salary_range }}</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                            <strong style="color: #2c3e50; font-size: 0.9em; margin-bottom: 0.3rem;">📅 Experience Required</strong>
+                            <span style="color: #3498db; font-weight: 700; font-size: 1.05em;">{{ rec.job.experience_years }} years</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                            <strong style="color: #2c3e50; font-size: 0.9em; margin-bottom: 0.3rem;">🎯 Required Match</strong>
+                            <span style="color: {% if rec.required_match >= 70 %}#27ae60{% elif rec.required_match >= 40 %}#f39c12{% else %}#e74c3c{% endif %}; font-weight: 700; font-size: 1.05em;">
+                                {{ "%.0f"|format(rec.required_match) }}%
+                            </span>
+                        </div>
+                        {% if rec.preferred_match %}
+                        <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                            <strong style="color: #2c3e50; font-size: 0.9em; margin-bottom: 0.3rem;">⭐ Preferred Match</strong>
+                            <span style="color: {% if rec.preferred_match >= 50 %}#27ae60{% elif rec.preferred_match >= 25 %}#f39c12{% else %}#95a5a6{% endif %}; font-weight: 700; font-size: 1.05em;">
+                                {{ "%.0f"|format(rec.preferred_match) }}%
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Matched Skills -->
+                    {% if rec.matched_required_skills %}
+                    <div class="matched-skills">
+                        <h5>✅ Your Matching Skills ({{ rec.matched_required_skills|length }}/{{ rec.job.required_skills|length }} required)</h5>
+                        <div class="skill-list">
+                            {% for skill in rec.matched_required_skills %}
+                            <span class="skill-tag">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Missing Skills -->
+                    {% if rec.missing_required_skills %}
+                    <div class="missing-skills">
+                        <h5>⚠️ Skills to Develop ({{ rec.missing_required_skills|length }} needed)</h5>
+                        <div class="skill-list">
+                            {% for skill in rec.missing_required_skills %}
+                            <span class="skill-tag">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Preferred Skills Bonus -->
+                    {% if rec.matched_preferred_skills %}
+                    <div style="margin-top: 1rem; padding: 1rem; background: #e8f8f5; border-left: 4px solid #27ae60; border-radius: 5px;">
+                        <strong style="color: #27ae60;">🌟 Bonus: You also have {{ rec.matched_preferred_skills|length }} preferred skills!</strong>
+                        <div class="skill-list" style="margin-top: 0.5rem;">
+                            {% for skill in rec.matched_preferred_skills %}
+                            <span class="skill-tag" style="background: linear-gradient(135deg, #27ae60, #2ecc71); font-size: 0.85em; padding: 5px 10px;">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="info-card" style="text-align: center; padding: 3rem;">
+                <h3>😔 No Job Matches Found</h3>
+                <p style="margin-top: 1rem; color: #7f8c8d;">
+                    We couldn't find any jobs matching your current skills. Try uploading a more detailed resume or consider developing new skills.
+                </p>
+            </div>
+            {% endif %}
+
+            <!-- Skill Gap Analysis -->
+            {% if skill_gap and skill_gap.skill_frequency %}
+            <div class="section-header" style="margin-top: 3rem;">
+                <h2>📈 Overall Skill Gap Analysis</h2>
+            </div>
+
+            <div class="info-card">
+                <h3>🎯 Most In-Demand Skills You're Missing</h3>
+                <p style="margin-bottom: 1.5rem; color: #7f8c8d; line-height: 1.6;">
+                    These skills appear most frequently in job requirements but are not detected in your resume. 
+                    Learning these skills can significantly improve your job match rate!
+                </p>
+                
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                        <div style="text-align: center; padding: 1rem; background: #e8f8f5; border-radius: 8px;">
+                            <div style="font-size: 2em; font-weight: 700; color: #27ae60;">{{ skill_gap.total_missing_required }}</div>
+                            <div style="color: #7f8c8d; font-size: 0.9em;">Total Missing Skills</div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: #fef5e7; border-radius: 8px;">
+                            <div style="font-size: 2em; font-weight: 700; color: #f39c12;">{{ skill_gap.skill_frequency|length }}</div>
+                            <div style="color: #7f8c8d; font-size: 0.9em;">High Priority Skills</div>
+                        </div>
+                    </div>
+
+                    <h4 style="color: #2c3e50; margin-bottom: 1rem;">📊 Skill Demand Frequency</h4>
+                    <div class="skills-grid">
+                        {% for skill, count in skill_gap.skill_frequency.items() %}
+                        <span class="skill-tag" style="background: linear-gradient(135deg, #f39c12, #f5b041); display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <span>{{ skill }}</span>
+                            <span style="background: rgba(255,255,255,0.3); padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 0.85em;">{{ count }}</span>
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div style="padding: 1.5rem; background: linear-gradient(135deg, #fff3cd, #ffeaa7); border-radius: 8px; border-left: 4px solid #f39c12;">
+                    <h4 style="color: #856404; margin-bottom: 1rem;">💡 Career Development Tips</h4>
+                    <ul style="list-style: none; padding: 0; margin: 0;">
+                        <li style="padding: 0.5rem 0; color: #856404;">
+                            ✓ Focus on the skills that appear in multiple job postings (higher numbers)
+                        </li>
+                        <li style="padding: 0.5rem 0; color: #856404;">
+                            ✓ Prioritize learning skills related to your target job roles
+                        </li>
+                        <li style="padding: 0.5rem 0; color: #856404;">
+                            ✓ Consider online courses, certifications, or hands-on projects
+                        </li>
+                        <li style="padding: 0.5rem 0; color: #856404;">
+                            ✓ Update your resume as you acquire new skills
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div style="text-align: center; margin: 3rem 0;">
+                <a href="{{ url_for('main.index') }}" style="display: inline-block; background: linear-gradient(135deg, #3498db, #5dade2); color: white; padding: 14px 40px; border-radius: 6px; text-decoration: none; font-weight: 600; box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3); transition: all 0.3s;">
+                    🔄 Analyze Another Resume
+                </a>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2026 AI Resume Screening System | Built with Python, Flask, spaCy & scikit-learn</p>
+        </footer>
+    </div>
+</body>
+</html>

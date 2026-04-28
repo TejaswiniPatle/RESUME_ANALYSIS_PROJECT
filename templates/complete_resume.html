@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Resume - Industry Level</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * { font-family: 'Inter', sans-serif; }
+        
+        .resume-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            background: white;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+            padding: 0;
+        }
+        
+        .resume-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 3rem 2rem 3rem;
+            text-align: center;
+        }
+        
+        .resume-header h1 {
+            font-size: 2.5em;
+            margin: 0 0 0.3rem 0;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .resume-header .subtitle {
+            font-size: 1.3em;
+            margin: 0 0 1.5rem 0;
+            font-weight: 400;
+            opacity: 0.95;
+        }
+        
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            font-size: 0.95em;
+            margin-top: 1rem;
+        }
+        
+        .contact-info a {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        
+        .contact-info a:hover { text-decoration: underline; }
+        
+        .resume-content {
+            padding: 2.5rem 3rem;
+        }
+        
+        .section {
+            margin-bottom: 2.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #2c3e50;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .summary-text {
+            font-size: 1.05em;
+            line-height: 1.8;
+            color: #34495e;
+            text-align: justify;
+        }
+        
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.6rem;
+        }
+        
+        .skill-item {
+            background: #f0f3ff;
+            color: #667eea;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.95em;
+            text-align: center;
+            border-left: 3px solid #667eea;
+        }
+        
+        .experience-item {
+            margin-bottom: 2rem;
+        }
+        
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.8rem;
+            flex-wrap: wrap;
+        }
+        
+        .job-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .company-name {
+            font-size: 1.05em;
+            color: #667eea;
+            font-weight: 600;
+            margin: 0.2rem 0;
+        }
+        
+        .job-meta {
+            text-align: right;
+            color: #7f8c8d;
+            font-size: 0.95em;
+        }
+        
+        .achievements {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .achievements li {
+            padding-left: 1.5rem;
+            margin-bottom: 0.7rem;
+            position: relative;
+            line-height: 1.7;
+            color: #34495e;
+        }
+        
+        .achievements li:before {
+            content: "▶";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-size: 0.8em;
+        }
+        
+        .skill-category {
+            margin-bottom: 1.5rem;
+        }
+        
+        .skill-category-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.6rem;
+            font-size: 1.05em;
+        }
+        
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .skill-tag {
+            background: #667eea;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        .project-item {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.2rem;
+            border-left: 4px solid #667eea;
+        }
+        
+        .project-name {
+            font-size: 1.15em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .project-tech {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95em;
+        }
+        
+        .project-desc {
+            color: #555;
+            margin-bottom: 0.8rem;
+            line-height: 1.6;
+        }
+        
+        .project-achievements {
+            list-style: disc;
+            padding-left: 1.5rem;
+            color: #34495e;
+        }
+        
+        .project-achievements li {
+            margin-bottom: 0.4rem;
+            line-height: 1.6;
+        }
+        
+        .education-item {
+            margin-bottom: 1.5rem;
+        }
+        
+        .degree {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .university {
+            color: #667eea;
+            font-weight: 600;
+            margin: 0.3rem 0;
+        }
+        
+        .edu-meta {
+            color: #7f8c8d;
+            font-size: 0.95em;
+        }
+        
+        .cert-item {
+            background: #f0f3ff;
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid #667eea;
+        }
+        
+        .cert-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .cert-issuer {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .cert-year {
+            background: #667eea;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+        
+        .achievement-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .achievement-list li {
+            padding: 0.8rem 1rem 0.8rem 3rem;
+            background: #f8f9fa;
+            margin-bottom: 0.8rem;
+            border-radius: 6px;
+            position: relative;
+            line-height: 1.6;
+        }
+        
+        .achievement-list li:before {
+            content: "🏆";
+            position: absolute;
+            left: 1rem;
+            font-size: 1.2em;
+        }
+        
+        .action-buttons {
+            text-align: center;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: #f8f9fa;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 1.8rem;
+            margin: 0.5rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+        
+        .btn-tertiary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-tertiary:hover {
+            background: #7f8c8d;
+        }
+        
+        .editable-note {
+            background: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: 6px;
+        }
+        
+        .editable-note strong {
+            color: #e67e22;
+        }
+        
+        @media print {
+            .action-buttons, nav, .editable-note { display: none; }
+            .resume-container { box-shadow: none; }
+            .resume-header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        }
+        
+        @media (max-width: 768px) {
+            .resume-header { padding: 2rem 1.5rem; }
+            .resume-header h1 { font-size: 1.8em; }
+            .resume-content { padding: 1.5rem; }
+            .contact-info { flex-direction: column; gap: 0.8rem; }
+            .job-header { flex-direction: column; }
+            .job-meta { text-align: left; margin-top: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; margin-bottom: 0;">
+            <div class="header-content">
+                <span class="logo">📄</span>
+                <div>
+                    <h1 style="color: white;">Professional Resume Generator</h1>
+                    <p class="subtitle" style="color: white; opacity: 0.9;">Industry-Level Resume Based on Job Description</p>
+                </div>
+            </div>
+        </header>
+        
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('main.index') }}">🏠 Home</a></li>
+                <li><a href="{{ url_for('main.resume_builder') }}">📝 Resume Builder</a></li>
+                <li><a href="{{ url_for('main.about') }}">ℹ️ About</a></li>
+            </ul>
+        </nav>
+        
+        <main>
+            <div class="editable-note">
+                <strong>📝 Note:</strong> This is a professional, industry-level resume template generated based on your job description. 
+                Replace items in <strong>[brackets]</strong> with your actual information. Download as PDF or copy to your preferred format.
+            </div>
+            
+            <div class="action-buttons">
+                <button onclick="window.print()" class="btn btn-primary">🖨️ Download as PDF</button>
+                <button onclick="copyResume()" class="btn btn-secondary">📋 Copy to Clipboard</button>
+                <button onclick="viewEditableResume()" class="btn btn-secondary" style="background: #f39c12;">✏️ Edit & Download</button>
+                <a href="{{ url_for('main.resume_builder') }}" class="btn btn-tertiary">🔄 Generate New Resume</a>
+            </div>
+            
+            <div class="resume-container" id="resume-content">
+                <!-- Resume Header -->
+                <div class="resume-header">
+                    <h1>{{ resume.header.name }}</h1>
+                    <div class="subtitle">{{ resume.header.title }}</div>
+                    <div class="contact-info">
+                        <a href="tel:{{ resume.header.phone }}">📞 {{ resume.header.phone }}</a>
+                        <a href="mailto:{{ resume.header.email }}">✉️ {{ resume.header.email }}</a>
+                        {% if resume.header.linkedin %}
+                        <a href="https://{{ resume.header.linkedin }}" target="_blank">💼 {{ resume.header.linkedin }}</a>
+                        {% endif %}
+                        {% if resume.header.github %}
+                        <a href="https://{{ resume.header.github }}" target="_blank">🔗 {{ resume.header.github }}</a>
+                        {% endif %}
+                        <span>📍 {{ resume.header.location }}</span>
+                    </div>
+                </div>
+                
+                <!-- Resume Content -->
+                <div class="resume-content">
+                    <!-- Professional Summary -->
+                    <div class="section">
+                        <h2 class="section-title">Professional Summary</h2>
+                        <p class="summary-text">{{ resume.professional_summary }}</p>
+                    </div>
+                    
+                    <!-- Core Competencies -->
+                    <div class="section">
+                        <h2 class="section-title">Core Competencies</h2>
+                        <div class="skills-grid">
+                            {% for skill in resume.core_competencies %}
+                            <div class="skill-item">{{ skill }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Professional Experience -->
+                    <div class="section">
+                        <h2 class="section-title">Professional Experience</h2>
+                        {% for exp in resume.work_experience %}
+                        <div class="experience-item">
+                            <div class="job-header">
+                                <div>
+                                    <h3 class="job-title">{{ exp.title }}</h3>
+                                    <div class="company-name">{{ exp.company }}</div>
+                                </div>
+                                <div class="job-meta">
+                                    <div>{{ exp.location }}</div>
+                                    <div>{{ exp.dates }}</div>
+                                </div>
+                            </div>
+                            <ul class="achievements">
+                                {% for achievement in exp.achievements %}
+                                <li>{{ achievement }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Technical Skills -->
+                    <div class="section">
+                        <h2 class="section-title">Technical Skills</h2>
+                        {% for category, skills in resume.technical_skills.items() %}
+                        {% if skills %}
+                        <div class="skill-category">
+                            <div class="skill-category-title">{{ category }}</div>
+                            <div class="skill-tags">
+                                {% for skill in skills %}
+                                <span class="skill-tag">{{ skill }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Projects (if applicable) -->
+                    {% if resume.projects %}
+                    <div class="section">
+                        <h2 class="section-title">Key Projects</h2>
+                        {% for project in resume.projects %}
+                        <div class="project-item">
+                            <div class="project-name">{{ project.name }}</div>
+                            <div class="project-tech">Technologies: {{ project.tech }}</div>
+                            <div class="project-desc">{{ project.desc }}</div>
+                            <ul class="project-achievements">
+                                {% for achievement in project.achievements %}
+                                <li>{{ achievement }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Education -->
+                    <div class="section">
+                        <h2 class="section-title">Education</h2>
+                        {% for edu in resume.education %}
+                        <div class="education-item">
+                            <div class="degree">{{ edu.degree }}</div>
+                            <div class="university">{{ edu.university }}{% if edu.location %}, {{ edu.location }}{% endif %}</div>
+                            <div class="edu-meta">
+                                Graduated: {{ edu.graduation }}{% if edu.gpa %} | GPA: {{ edu.gpa }}{% endif %}
+                                {% if edu.honors %} | {{ edu.honors }}{% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Certifications (if applicable) -->
+                    {% if resume.certifications %}
+                    <div class="section">
+                        <h2 class="section-title">Certifications</h2>
+                        {% for cert in resume.certifications %}
+                        <div class="cert-item">
+                            <div>
+                                <div class="cert-name">{{ cert.name }}</div>
+                                {% if cert.issuer %}
+                                <div class="cert-issuer">{{ cert.issuer }}</div>
+                                {% endif %}
+                            </div>
+                            {% if cert.year %}
+                            <div class="cert-year">{{ cert.year }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Achievements (if applicable) -->
+                    {% if resume.achievements %}
+                    <div class="section">
+                        <h2 class="section-title">Awards & Achievements</h2>
+                        <ul class="achievement-list">
+                            {% for achievement in resume.achievements %}
+                            <li>{{ achievement }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button onclick="window.print()" class="btn btn-primary">🖨️ Download as PDF</button>
+                <button onclick="copyResume()" class="btn btn-secondary">📋 Copy to Clipboard</button>
+                <button onclick="viewEditableResume()" class="btn btn-secondary" style="background: #f39c12;">✏️ Edit & Download</button>
+                <a href="{{ url_for('main.resume_builder') }}" class="btn btn-tertiary">🔄 Generate New Resume</a>
+                <a href="{{ url_for('main.index') }}" class="btn btn-tertiary">📊 Check ATS Score</a>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        const resumeData = {{ resume|tojson|safe }};
+        
+        function copyResume() {
+            const resumeContent = document.getElementById('resume-content').innerText;
+            navigator.clipboard.writeText(resumeContent).then(() => {
+                alert('✅ Resume copied to clipboard! You can now paste it into your document.');
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                alert('❌ Failed to copy. Please try selecting and copying manually.');
+            });
+        }
+        
+        function viewEditableResume() {
+            // Create a form and submit to view editable resume
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = "{{ url_for('view_editable_resume') }}";
+            
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'resume_data';
+            input.value = JSON.stringify(resumeData);
+            
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+        }
+        
+        // Add print styles
+        window.addEventListener('beforeprint', () => {
+            document.body.style.background = 'white';
+        });
+    </script>
+</body>
+</html>

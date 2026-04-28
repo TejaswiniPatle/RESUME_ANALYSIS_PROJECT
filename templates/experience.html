@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Tell Us Your Experience - AI Resume Screening</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <style>
+            .experience-form-container {
+                max-width: 440px;
+                margin: 2.5rem auto;
+                background: #fff;
+                padding: 2.5rem 2rem 2rem 2rem;
+                border-radius: 16px;
+                box-shadow: 0 4px 24px rgba(44,62,80,0.10);
+            }
+            .experience-form-container h2 {
+                text-align: center;
+                color: #229954;
+                margin-bottom: 1.5rem;
+            }
+            .exp-button-group {
+                display: flex;
+                flex-direction: column;
+                gap: 1.2rem;
+                margin-bottom: 1.5rem;
+            }
+            .exp-button {
+                font-size: 1.2em;
+                background: #fff;
+                border-radius: 12px;
+                padding: 1.5rem 1.5rem;
+                border: 2px solid #e1e4e8;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.8em;
+                transition: all 0.3s ease;
+                font-weight: 600;
+                color: #2c3e50;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            }
+            .exp-button:hover {
+                border-color: #27ae60;
+                background: #f8fffe;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(39,174,96,0.15);
+            }
+            .exp-button.selected {
+                border: 3px solid #27ae60;
+                background: #eafaf1;
+                color: #1e8449;
+                box-shadow: 0 4px 16px rgba(39,174,96,0.25);
+            }
+            .exp-button .icon {
+                font-size: 1.5em;
+            }
+            #years-input {
+                display: none;
+                margin-bottom: 1.2rem;
+                animation: fadeIn 0.3s;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .exp-btn {
+                width: 100%;
+                margin-top: 1.2rem;
+                font-size: 1.1em;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <header>
+                <div class="header-content">
+                    <span class="logo">📝</span>
+                    <div>
+                        <h1>Tell Us Your Experience</h1>
+                        <p class="subtitle">Get personalized job recommendations and resume tips</p>
+                    </div>
+                </div>
+            </header>
+            <nav style="background: #fff; border-bottom: 1.5px solid #e1e4e8; box-shadow: 0 2px 8px rgba(44,62,80,0.04);">
+                <ul style="display: flex; justify-content: flex-start; align-items: center; gap: 1.5rem; padding: 0.7rem 2.5rem; list-style: none; margin: 0;">
+                    <li>
+                        <a href="{{ url_for('main.index') }}" style="display: flex; align-items: center; gap: 0.5em; font-weight: 600; color: #2c3e50; font-size: 1.08em; text-decoration: none; padding: 0.7em 1.3em; border-radius: 8px; transition: background 0.2s, color 0.2s;">
+                            <span style="font-size: 1.2em;">🏠</span> Home
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.about') }}" style="display: flex; align-items: center; gap: 0.5em; font-weight: 600; color: #2c3e50; font-size: 1.08em; text-decoration: none; padding: 0.7em 1.3em; border-radius: 8px; transition: background 0.2s, color 0.2s;">
+                            <span style="font-size: 1.2em;">ℹ️</span> About
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <main>
+                <div class="experience-form-container">
+                    <h2>Tell Us About Your Experience</h2>
+                    <form method="post" action="/experience" id="experienceForm">
+                        <input type="hidden" name="experience_type" id="experience_type" required>
+                        <input type="hidden" name="years" id="years_value">
+                        
+                        <div class="exp-button-group">
+                            <button type="button" class="exp-button" id="btn-fresher" onclick="selectExperience('fresher')">
+                                <span class="icon">🎓</span>
+                                <span>I'm a Fresher</span>
+                            </button>
+                            <button type="button" class="exp-button" id="btn-experienced" onclick="selectExperience('experienced')">
+                                <span class="icon">💼</span>
+                                <span>I have Experience</span>
+                            </button>
+                        </div>
+                        
+                        <div id="years-input">
+                            <label for="years" style="font-weight: 600; color: #229954; font-size: 1.05em; display: block; margin-bottom: 0.5rem;">How many years of experience?</label>
+                            <input type="number" id="years" min="0" max="50" step="0.5" placeholder="e.g., 2.5" style="width: 100%; padding: 0.8em 1rem; border-radius: 8px; border: 2px solid #e1e4e8; font-size: 1em;">
+                        </div>
+                        
+                        <button type="submit" class="experience-btn-highlight exp-btn" id="continueBtn" disabled>Continue</button>
+                    </form>
+                </div>
+            </main>
+            <script>
+                const yearsInput = document.getElementById('years-input');
+                const yearsField = document.getElementById('years');
+                const yearsValue = document.getElementById('years_value');
+                const expTypeField = document.getElementById('experience_type');
+                const continueBtn = document.getElementById('continueBtn');
+                const btnFresher = document.getElementById('btn-fresher');
+                const btnExperienced = document.getElementById('btn-experienced');
+                
+                let selectedType = null;
+                
+                function selectExperience(type) {
+                    selectedType = type;
+                    expTypeField.value = type;
+                    
+                    // Update button styles
+                    if (type === 'fresher') {
+                        btnFresher.classList.add('selected');
+                        btnExperienced.classList.remove('selected');
+                        yearsInput.style.display = 'none';
+                        yearsValue.value = '';
+                        continueBtn.disabled = false;
+                    } else if (type === 'experienced') {
+                        btnExperienced.classList.add('selected');
+                        btnFresher.classList.remove('selected');
+                        yearsInput.style.display = 'block';
+                        continueBtn.disabled = true; // Require years input
+                    }
+                }
+                
+                // Enable continue button when years are entered
+                yearsField.addEventListener('input', function() {
+                    if (selectedType === 'experienced' && this.value && this.value > 0) {
+                        yearsValue.value = this.value;
+                        continueBtn.disabled = false;
+                    } else if (selectedType === 'experienced') {
+                        continueBtn.disabled = true;
+                    }
+                });
+                
+                // Form validation
+                document.getElementById('experienceForm').addEventListener('submit', function(e) {
+                    if (!selectedType) {
+                        e.preventDefault();
+                        alert('Please select your experience level');
+                    } else if (selectedType === 'experienced' && (!yearsField.value || yearsField.value <= 0)) {
+                        e.preventDefault();
+                        alert('Please enter your years of experience');
+                    }
+                });
+            </script>
+        </div>
+    </body>
+    </html>

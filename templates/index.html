@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Screening & Job Matching System</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="AI-powered Resume Screening and Interview Practice Platform">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Resume AI">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    
+    <!-- Icons for iOS -->
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <span class="logo">🤖</span>
+                <div>
+                    <h1>AI Resume Screening & Job Matching System</h1>
+                    <p class="subtitle">Machine Learning-Powered Career Intelligence Platform</p>
+                </div>
+            </div>
+            <div class="badges">
+                <span class="badge primary"> Python + Flask</span>
+                <span class="badge success"> NLP & ML</span>
+                <span class="badge"> 500+ Skills</span>
+                <span class="badge"> 36+ Job Roles</span>
+                <span class="badge"> Smart Matching</span>
+            </div>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('main.index') }}">🏠 Home</a></li>
+                <li><a href="{{ url_for('main.about') }}">ℹ️ About</a></li>
+            </ul>
+        </nav>
+
+        <main>
+
+            <section class="intro-section">
+                <div class="section-header">
+                    <span class="section-icon">🚀</span>
+                    <h2>AI-Powered Resume Analysis</h2>
+                </div>
+                <p style="font-size: 1.1em; color: #7f8c8d; text-align: center; margin-bottom: 2rem;">
+                    Upload your resume and get instant job recommendations powered by Machine Learning
+                </p>
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <p style="font-size: 1.15em; color: #117a65; margin-bottom: 1rem; font-weight: 600;">Select Your Experience Level:</p>
+                    
+                    <form method="post" action="/experience" id="quickExpForm" style="max-width: 500px; margin: 0 auto;">
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                            <button type="button" onclick="selectQuickExp('fresher')" id="quick-btn-fresher" 
+                                style="flex: 1; padding: 1.2rem; font-size: 1.1em; font-weight: 600; border: 3px solid #e1e4e8; border-radius: 10px; background: white; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                                <span style="font-size: 1.3em;">🎓</span> I'm a Fresher
+                            </button>
+                            <button type="button" onclick="selectQuickExp('experienced')" id="quick-btn-experienced"
+                                style="flex: 1; padding: 1.2rem; font-size: 1.1em; font-weight: 600; border: 3px solid #e1e4e8; border-radius: 10px; background: white; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                                <span style="font-size: 1.3em;">💼</span> Experienced
+                            </button>
+                        </div>
+                        
+                        <div id="quick-years-input" style="display: none; margin-bottom: 1rem;">
+                            <input type="number" name="years" id="quick-years" min="0" max="50" step="0.5" placeholder="Enter years of experience (e.g., 2.5)" 
+                                style="width: 100%; padding: 0.9rem; font-size: 1em; border: 2px solid #27ae60; border-radius: 8px; text-align: center;">
+                        </div>
+                        
+                        <input type="hidden" name="experience_type" id="quick-exp-type">
+                        
+                        {% if experience_type %}
+                        <div style="background: #d5f4e6; padding: 0.8rem; border-radius: 8px; margin-top: 1rem; border-left: 4px solid #27ae60;">
+                            <p style="font-size: 1em; color: #1e8449; margin: 0; font-weight: 600;">
+                                ✓ Current: 
+                                {% if experience_type == 'fresher' %}
+                                Fresher
+                                {% else %}
+                                Experienced ({{ years }} years)
+                                {% endif %}
+                            </p>
+                        </div>
+                        {% endif %}
+                    </form>
+                    
+                    <script>
+                        let quickSelectedType = null;
+                        const quickBtnFresher = document.getElementById('quick-btn-fresher');
+                        const quickBtnExperienced = document.getElementById('quick-btn-experienced');
+                        const quickYearsInput = document.getElementById('quick-years-input');
+                        const quickYearsField = document.getElementById('quick-years');
+                        const quickExpTypeField = document.getElementById('quick-exp-type');
+                        
+                        function selectQuickExp(type) {
+                            quickSelectedType = type;
+                            quickExpTypeField.value = type;
+                            
+                            // Reset styles
+                            quickBtnFresher.style.borderColor = '#e1e4e8';
+                            quickBtnFresher.style.background = 'white';
+                            quickBtnFresher.style.color = '#2c3e50';
+                            quickBtnExperienced.style.borderColor = '#e1e4e8';
+                            quickBtnExperienced.style.background = 'white';
+                            quickBtnExperienced.style.color = '#2c3e50';
+                            
+                            if (type === 'fresher') {
+                                quickBtnFresher.style.borderColor = '#27ae60';
+                                quickBtnFresher.style.background = '#eafaf1';
+                                quickBtnFresher.style.color = '#1e8449';
+                                quickYearsInput.style.display = 'none';
+                                // Auto submit for fresher
+                                document.getElementById('quickExpForm').submit();
+                            } else if (type === 'experienced') {
+                                quickBtnExperienced.style.borderColor = '#27ae60';
+                                quickBtnExperienced.style.background = '#eafaf1';
+                                quickBtnExperienced.style.color = '#1e8449';
+                                quickYearsInput.style.display = 'block';
+                                quickYearsField.focus();
+                            }
+                        }
+                        
+                        // Auto submit when years are entered
+                        quickYearsField.addEventListener('change', function() {
+                            if (this.value && this.value > 0) {
+                                document.getElementById('quickExpForm').submit();
+                            }
+                        });
+                        
+                        // Highlight current selection on page load
+                        {% if experience_type %}
+                        window.addEventListener('load', function() {
+                            {% if experience_type == 'fresher' %}
+                            quickBtnFresher.style.borderColor = '#27ae60';
+                            quickBtnFresher.style.background = '#eafaf1';
+                            quickBtnFresher.style.color = '#1e8449';
+                            {% else %}
+                            quickBtnExperienced.style.borderColor = '#27ae60';
+                            quickBtnExperienced.style.background = '#eafaf1';
+                            quickBtnExperienced.style.color = '#1e8449';
+                            {% endif %}
+                        });
+                        {% endif %}
+                    </script>
+                </div>
+            </section>
+
+            <div class="upload-section">
+                <h2>📤 Upload Your Resume</h2>
+                <p>Get AI-powered skill extraction and personalized job recommendations</p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('resume.upload') }}" method="POST" enctype="multipart/form-data">
+                    <div class="file-upload-wrapper custom-upload-wrapper">
+                        <label for="resume" class="custom-file-label">
+                            <span class="upload-icon">📄</span>
+                            <span id="file-label-text">Choose PDF File</span>
+                        </label>
+                        <input type="file" name="resume" id="resume" accept=".pdf" required onchange="updateFileName()">
+                    </div>
+                    <button type="submit" class="upload-btn">🔍 Analyze Resume</button>
+                    <script>
+                        function updateFileName() {
+                            const input = document.getElementById('resume');
+                            const label = document.getElementById('file-label-text');
+                            if (input.files && input.files.length > 0) {
+                                label.textContent = input.files[0].name;
+                            } else {
+                                label.textContent = 'Choose PDF File';
+                            }
+                        }
+                    </script>
+                </form>
+            </div>
+
+            <!-- ATS Checker Upload Section -->
+            <div class="upload-section" style="margin-top: 2.5rem;">
+                <h2>✅ ATS Checker</h2>
+                <p>Upload your resume to instantly check its ATS (Applicant Tracking System) score</p>
+                <form action="{{ url_for('resume.ats_checker') }}" method="POST" enctype="multipart/form-data">
+                    <div class="file-upload-wrapper custom-upload-wrapper">
+                        <label for="ats_resume" class="custom-file-label">
+                            <span class="upload-icon">📄</span>
+                            <span id="ats-file-label-text">Choose PDF File</span>
+                        </label>
+                        <input type="file" name="ats_resume" id="ats_resume" accept=".pdf" required onchange="updateATSFileName()">
+                    </div>
+                    <button type="submit" class="upload-btn">Check ATS Score</button>
+                    <script>
+                        function updateATSFileName() {
+                            const input = document.getElementById('ats_resume');
+                            const label = document.getElementById('ats-file-label-text');
+                            if (input.files && input.files.length > 0) {
+                                label.textContent = input.files[0].name;
+                            } else {
+                                label.textContent = 'Choose PDF File';
+                            }
+                        }
+                    </script>
+                </form>
+            </div>
+            
+            <!-- Mock Interview Feature -->
+            <div class="upload-section" style="margin-top: 2.5rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h2 style="color: white;">🎤 AI Mock Interview (New!)</h2>
+                <p style="opacity: 0.95;">Practice with personalized interview questions and get AI-powered feedback</p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin: 1.5rem 0;">
+                    <div style="background: rgba(255,255,255,0.15); padding: 1.5rem; border-radius: 12px; backdrop-filter: blur(10px);">
+                        <div style="font-size: 2em; margin-bottom: 0.5rem;">💼</div>
+                        <strong>Skill-Based Questions</strong>
+                        <p style="font-size: 0.9em; opacity: 0.9; margin-top: 0.5rem;">Technical, HR & Behavioral</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.15); padding: 1.5rem; border-radius: 12px; backdrop-filter: blur(10px);">
+                        <div style="font-size: 2em; margin-bottom: 0.5rem;">📊</div>
+                        <strong>AI Evaluation</strong>
+                        <p style="font-size: 0.9em; opacity: 0.9; margin-top: 0.5rem;">Instant feedback & scoring</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.15); padding: 1.5rem; border-radius: 12px; backdrop-filter: blur(10px);">
+                        <div style="font-size: 2em; margin-bottom: 0.5rem;">🎯</div>
+                        <strong>Track Progress</strong>
+                        <p style="font-size: 0.9em; opacity: 0.9; margin-top: 0.5rem;">Monitor improvement</p>
+                    </div>
+                </div>
+                <a href="{{ url_for('interview.select_type') }}" class="upload-btn" style="background: white; color: #667eea; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                    🚀 Start Practice Interview
+                </a>
+            </div>
+
+            <div class="section-header">
+                <span class="section-icon">📊</span>
+                <h2>Platform Statistics</h2>
+            </div>
+            
+            <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
+                <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2rem; border-radius: 16px; text-align: center; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);">
+                    <div style="font-size: 3em; margin-bottom: 0.5rem;">36+</div>
+                    <div style="font-size: 1.1em; font-weight: 600; opacity: 0.95;">Available Jobs</div>
+                </div>
+                <div style="background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; padding: 2rem; border-radius: 16px; text-align: center; box-shadow: 0 8px 25px rgba(39, 174, 96, 0.3);">
+                    <div style="font-size: 3em; margin-bottom: 0.5rem;">500+</div>
+                    <div style="font-size: 1.1em; font-weight: 600; opacity: 0.95;">Skills Tracked</div>
+                </div>
+                <div style="background: linear-gradient(135deg, #3498db, #2980b9); color: white; padding: 2rem; border-radius: 16px; text-align: center; box-shadow: 0 8px 25px rgba(52, 152, 219, 0.3);">
+                    <div style="font-size: 3em; margin-bottom: 0.5rem;">13+</div>
+                    <div style="font-size: 1.1em; font-weight: 600; opacity: 0.95;">Industries</div>
+                </div>
+                <div style="background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; padding: 2rem; border-radius: 16px; text-align: center; box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3);">
+                    <div style="font-size: 3em; margin-bottom: 0.5rem;">AI</div>
+                    <div style="font-size: 1.1em; font-weight: 600; opacity: 0.95;">Powered Matching</div>
+                </div>
+            </div>
+
+            <div class="section-header" style="margin-top: 3rem;">
+                <span class="section-icon">🔥</span>
+                <h2>Top Skills in Demand</h2>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #f8f9fa, #e9ecef); padding: 2.5rem; border-radius: 16px; margin: 2rem 0; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);">
+                <div style="display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center;">
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px 24px; border-radius: 25px; font-size: 1em; font-weight: 600; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">Python</span>
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px 24px; border-radius: 25px; font-size: 1em; font-weight: 600; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">JavaScript</span>
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px 24px; border-radius: 25px; font-size: 1em; font-weight: 600; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">React</span>
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px 24px; border-radius: 25px; font-size: 1em; font-weight: 600; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">Machine Learning</span>
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px 24px; border-radius: 25px; font-size: 1em; font-weight: 600; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">AWS</span>
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px 24px; border-radius: 25px; font-size: 1em; font-weight: 600; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">Docker</span>
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px 24px; border-radius: 25px; font-size: 1em; font-weight: 600; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">SQL</span>
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px 24px; border-radius: 25px; font-size: 1em; font-weight: 600; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">Node.js</span>
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px 24px; border-radius: 25px; font-size: 1em; font-weight: 600; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">Kubernetes</span>
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px 24px; border-radius: 25px; font-size: 1em; font-weight: 600; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">Data Science</span>
+                </div>
+            </div>
+
+            <!-- Interview Questions Section -->
+            <div class="section-header" style="margin-top: 3rem;">
+                <span class="section-icon">💬</span>
+                <h2>Interview Questions by Job Role</h2>
+                <p style="color: #7f8c8d; font-size: 1em; margin-top: 0.5rem;">Prepare for your next interview with role-specific questions</p>
+            </div>
+
+            <div style="background: white; padding: 2.5rem; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin: 2rem 0;">
+                <div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+                    <input type="text" id="jobRoleSearch" placeholder="🔍 Search for a job role..." style="flex: 1; min-width: 300px; padding: 15px 20px; border: 2px solid #e0e0e0; border-radius: 30px; font-size: 1em; outline: none; transition: all 0.3s;" onfocus="this.style.borderColor='#667eea'" onblur="this.style.borderColor='#e0e0e0'" oninput="filterJobRoles()">
+                    <select id="jobRoleSelect" onchange="showInterviewQuestions(this.value)" style="min-width: 250px; padding: 15px 20px; border: 2px solid #e0e0e0; border-radius: 30px; font-size: 1em; outline: none; cursor: pointer; background: white; transition: all 0.3s;" onfocus="this.style.borderColor='#667eea'" onblur="this.style.borderColor='#e0e0e0'">
+                        <option value="">Select a Job Role...</option>
+                        <option value="python_developer">Python Developer</option>
+                        <option value="full_stack">Full Stack Developer</option>
+                        <option value="data_scientist">Data Scientist</option>
+                        <option value="devops">DevOps Engineer</option>
+                        <option value="ml_engineer">ML Engineer</option>
+                        <option value="frontend">Frontend Developer</option>
+                        <option value="backend">Backend Engineer</option>
+                        <option value="qa_engineer">QA Engineer</option>
+                        <option value="product_manager">Product Manager</option>
+                        <option value="business_analyst">Business Analyst</option>
+                        <option value="digital_marketing">Digital Marketing Manager</option>
+                        <option value="sales">Sales Representative</option>
+                        <option value="hr_manager">HR Manager</option>
+                        <option value="financial_analyst">Financial Analyst</option>
+                        <option value="accountant">Accountant</option>
+                    </select>
+                </div>
+
+                <div id="questionsContainer" style="display: none;">
+                    <div id="questionsContent"></div>
+                </div>
+
+                <div id="emptyState" style="text-align: center; padding: 3rem 1rem; color: #95a5a6;">
+                    <div style="font-size: 4em; margin-bottom: 1rem;">🎯</div>
+                    <h3 style="color: #7f8c8d; font-weight: 600; margin-bottom: 0.5rem;">Select a Job Role</h3>
+                    <p style="color: #95a5a6;">Choose a role from the dropdown to view interview questions</p>
+                </div>
+            </div>
+
+            <script>
+                const interviewQuestions = {
+                    python_developer: {
+                        title: "Python Developer",
+                        color: "#3776ab",
+                        technical: [
+                            {
+                                q: "What are decorators in Python and how do you use them?",
+                                a: "Decorators are functions that modify the behavior of another function. They use the @decorator syntax. Example: @staticmethod, @property. They're useful for logging, authentication, caching, etc. You can create custom decorators using wrapper functions that take a function as input and return a modified version."
+                            },
+                            {
+                                q: "Explain the difference between list and tuple in Python",
+                                a: "Lists are mutable (can be changed) and use [], while tuples are immutable (cannot be changed) and use (). Tuples are faster and use less memory. Use tuples for fixed data like coordinates, lists for dynamic data. Lists support methods like append(), remove(), while tuples don't."
+                            },
+                            {
+                                q: "What is the GIL (Global Interpreter Lock) and why does it matter?",
+                                a: "GIL is a mutex that protects access to Python objects, preventing multiple threads from executing Python bytecode simultaneously. It limits CPU-bound multithreading performance but doesn't affect I/O-bound operations. Solutions: multiprocessing for CPU tasks, asyncio for I/O tasks, or C extensions."
+                            },
+                            {
+                                q: "How does Python's garbage collection work?",
+                                a: "Python uses reference counting as primary mechanism - objects are destroyed when reference count reaches zero. For cyclic references, generational garbage collector runs periodically. Generation 0 (young objects) checked most frequently, Generation 2 (old objects) least. Use gc module to manually control."
+                            },
+                            {
+                                q: "Explain generators and when you would use them",
+                                a: "Generators yield values one at a time using 'yield' keyword instead of return. They're memory-efficient for large datasets, creating values on-demand. Use cases: reading large files line-by-line, infinite sequences, data pipelines. Example: def counter(): n=0; while True: yield n; n+=1"
+                            },
+                            {
+                                q: "What are metaclasses in Python?",
+                                a: "Metaclasses are classes that create classes. They define how classes behave. type is the default metaclass. Used for: API design, ORM frameworks (Django models), singletons. Create by inheriting from type and overriding __new__ or __init__. Advanced feature, use sparingly."
+                            },
+                            {
+                                q: "Difference between @staticmethod and @classmethod?",
+                                a: "@staticmethod doesn't receive implicit first argument (no self/cls). Just a regular function in class namespace. @classmethod receives class as first argument (cls), can access class variables and create alternative constructors. Example: Date.from_string() using @classmethod."
+                            },
+                            {
+                                q: "How do you handle exceptions in Python?",
+                                a: "Use try-except blocks. Catch specific exceptions first, then general ones. Use finally for cleanup code. raise to throw exceptions. Create custom exceptions by inheriting from Exception. Use else block for code that runs when no exception occurs. Context managers (with) handle resources automatically."
+                            },
+                            {
+                                q: "What is the difference between deep copy and shallow copy?",
+                                a: "Shallow copy (copy.copy()) creates new object but references to nested objects remain same. Deep copy (copy.deepcopy()) creates completely independent copy with new nested objects. Assignment (=) just creates reference. Use deepcopy for nested structures, shallow for simple objects."
+                            },
+                            {
+                                q: "Explain context managers and the 'with' statement",
+                                a: "Context managers handle resource management (files, locks, database connections). 'with' statement ensures cleanup happens automatically. Implement using __enter__ and __exit__ methods, or @contextmanager decorator. Example: with open('file.txt') as f: automatically closes file even if exception occurs."
+                            }
+                        ],
+                        behavioral: [
+                            {
+                                q: "Describe a challenging Python project you worked on",
+                                a: "Use STAR method: Situation - describe project context and challenges. Task - your specific responsibility. Action - technologies used (frameworks, libraries), approach taken, problems solved. Result - measurable outcomes (performance improvements, features delivered), lessons learned, impact on team/business."
+                            },
+                            {
+                                q: "How do you debug complex Python applications?",
+                                a: "Start with logging (logging module with different levels). Use pdb/ipdb for step-through debugging. IDE debuggers for visual debugging. Profilers (cProfile, line_profiler) for performance. Unit tests to isolate issues. Print statements for quick checks. Stack traces analysis. Reproduce issue in isolated environment."
+                            },
+                            {
+                                q: "How do you stay updated with Python best practices?",
+                                a: "Read PEPs (Python Enhancement Proposals), follow Python official blog, read books (Fluent Python, Effective Python). Participate in communities (Reddit r/Python, Stack Overflow). Attend PyCon conferences. Follow Python core developers on Twitter/GitHub. Code reviews with peers. Practice on real projects."
+                            },
+                            {
+                                q: "Tell me about a time you optimized Python code for performance",
+                                a: "Use STAR: Identify bottleneck using profilers. Explain specific optimization (algorithm improvement, caching, vectorization with NumPy, using built-ins, list comprehensions vs loops). Measure before/after performance. Discuss trade-offs (readability vs speed). Result: specific performance gains (2x faster, 50% memory reduction)."
+                            }
+                        ]
+                    },
+                    full_stack: {
+                        title: "Full Stack Developer",
+                        color: "#61dafb",
+                        technical: [
+                            {
+                                q: "Explain the difference between REST and GraphQL",
+                                a: "REST uses multiple endpoints (/users, /posts) with fixed data structures. GraphQL uses single endpoint where clients query exactly what they need. GraphQL advantages: no over/under-fetching, strongly typed. REST advantages: simpler, better caching, stateless. Choose REST for simple APIs, GraphQL for complex data requirements."
+                            },
+                            {
+                                q: "How does virtual DOM work in React?",
+                                a: "Virtual DOM is lightweight JavaScript representation of real DOM. On state change: React creates new virtual DOM → compares with previous (reconciliation/diffing) → calculates minimal changes → batch updates real DOM. Faster than manipulating DOM directly. Uses keys to track elements efficiently."
+                            },
+                            {
+                                q: "What is the difference between SQL and NoSQL databases?",
+                                a: "SQL: relational, structured schema, ACID transactions, vertical scaling, complex joins (PostgreSQL, MySQL). NoSQL: non-relational, flexible schema, eventual consistency, horizontal scaling (MongoDB-document, Redis-key/value, Cassandra-wide column). Choose SQL for complex relationships, NoSQL for scalability and flexibility."
+                            },
+                            {
+                                q: "Explain JWT and how authentication works",
+                                a: "JWT has 3 parts: Header (algorithm), Payload (claims/user data), Signature (verification). Flow: User logs in → server creates JWT with secret key → client stores in localStorage/httpOnly cookie → client sends in Authorization: Bearer <token> → server verifies signature → grants access. Stateless, scalable, but can't invalidate easily."
+                            },
+                            {
+                                q: "What are microservices and their advantages?",
+                                a: "Architecture splitting app into small, independent services communicating via APIs/message queues. Pros: independent deployment/scaling, technology flexibility, fault isolation, team autonomy. Cons: increased complexity, network latency, distributed transaction challenges, harder debugging. Use for large, complex applications."
+                            },
+                            {
+                                q: "How do you handle state management in large applications?",
+                                a: "Options: Redux (centralized store, predictable), Context API (simpler, React native), MobX (reactive), Zustand (lightweight). Choose based on complexity. Use local state for UI, global for shared data. Implement proper folder structure, separate concerns, use selectors, normalize state shape."
+                            },
+                            {
+                                q: "Explain CORS and how to handle it",
+                                a: "Cross-Origin Resource Sharing prevents JavaScript from making requests to different domain than served from. Browser blocks by default. Solutions: server sets Access-Control-Allow-Origin header, use proxy in development, configure CORS middleware (Express: cors package), preflight OPTIONS requests for complex requests."
+                            },
+                            {
+                                q: "What is server-side rendering vs client-side rendering?",
+                                a: "SSR: HTML generated on server per request, faster initial load, better SEO, more server load (Next.js). CSR: Browser downloads JS bundle, renders in browser, slower initial load, better interactivity (CRA). SSG: pre-render at build time. Choose based on SEO needs, performance requirements."
+                            },
+                            {
+                                q: "How do you optimize website performance?",
+                                a: "Code splitting (lazy loading routes/components), minification/uglification, tree shaking, image optimization (WebP, lazy loading), CDN for static assets, caching strategies, reduce bundle size, eliminate render-blocking resources, use production builds, memoization (React.memo, useMemo), debouncing/throttling, Web Workers for heavy computation."
+                            },
+                            {
+                                q: "Explain CI/CD pipelines",
+                                a: "CI/CD automates software delivery. CI: developers merge code frequently → automated build → run tests → report results. CD: automatically deploy to staging/production after passing tests. Pipeline stages: checkout code → install dependencies → lint → test → build → deploy. Tools: Jenkins, GitLab CI, GitHub Actions, CircleCI."
+                            }
+                        ],
+                        behavioral: [
+                            {
+                                q: "How do you prioritize features in a project?",
+                                a: "Use frameworks: MoSCoW (Must/Should/Could/Won't have), Value vs Effort matrix, RICE scoring. Consider: user impact, business value, technical dependencies, time constraints. Balance quick wins with strategic features. Communicate with stakeholders. Re-prioritize based on feedback. Document decisions and reasoning."
+                            },
+                            {
+                                q: "Describe your experience working with cross-functional teams",
+                                a: "Collaborate with designers (understand mockups, provide feasibility feedback), product managers (clarify requirements, estimate timelines), QA (write testable code, fix bugs promptly), backend developers (API contracts). Use clear communication, translate technical jargon, active listening, empathy, documentation, regular syncs."
+                            },
+                            {
+                                q: "How do you handle technical debt?",
+                                a: "Identify debt during code reviews and retrospectives. Categorize by severity and impact. Balance new features with refactoring (20% rule). Document debt with TODOs and tickets. Advocate to stakeholders showing business impact. Schedule dedicated sprints. Prevent by: proper architecture, code reviews, testing, documentation."
+                            },
+                            {
+                                q: "Tell me about a project where you wore multiple hats",
+                                a: "STAR format: Describe project where you did frontend, backend, DevOps, or design. Explain why (small team, startup). Detail challenges of context switching, learning new technologies. Show adaptability, quick learning, full ownership. Result: delivered complete feature, gained broad perspective, better understanding of full stack."
+                            }
+                        ]
+                    },
+                    data_scientist: {
+                        title: "Data Scientist",
+                        color: "#ff6f00",
+                        technical: [
+                            {
+                                q: "Explain the bias-variance tradeoff",
+                                a: "Bias = error from wrong assumptions (underfitting, too simple model). Variance = error from sensitivity to training data (overfitting, too complex). High bias: misses patterns. High variance: overfits noise. Tradeoff: simpler models have high bias/low variance, complex models have low bias/high variance. Goal: minimize total error = bias² + variance + irreducible error."
+                            },
+                            {
+                                q: "What is the difference between supervised and unsupervised learning?",
+                                a: "Supervised: labeled data (input-output pairs), predicts outcomes. Types: classification (categories), regression (continuous). Examples: spam detection, price prediction. Unsupervised: unlabeled data, finds patterns. Types: clustering (K-means), dimensionality reduction (PCA). Semi-supervised uses both. Reinforcement learning: learns from rewards."
+                            },
+                            {
+                                q: "How do you handle missing data in a dataset?",
+                                a: "Strategies: 1) Delete (if <5% missing, MCAR - missing completely at random). 2) Mean/median/mode imputation (simple, may reduce variance). 3) Forward/backward fill (time series). 4) KNN imputation (uses similar records). 5) Predictive models (MICE). 6) Create 'missing' indicator. Analyze missingness pattern first (MCAR, MAR, MNAR)."
+                            },
+                            {
+                                q: "Explain precision, recall, and F1 score",
+                                a: "Precision = TP/(TP+FP) - of predicted positives, how many correct? Use when false positives costly (spam filter). Recall = TP/(TP+FN) - of actual positives, how many found? Use when false negatives costly (cancer detection). F1 = 2×(precision×recall)/(precision+recall) - harmonic mean, balances both. F-beta score weights precision/recall differently."
+                            },
+                            {
+                                q: "What is regularization and why is it important?",
+                                a: "Adds penalty term to loss function to prevent overfitting. L1 (Lasso): penalty = sum of |coefficients|, creates sparse models, feature selection. L2 (Ridge): penalty = sum of coefficients², shrinks coefficients smoothly. Elastic Net: combines L1+L2. Helps: reduce overfitting, improve generalization, handle multicollinearity. Hyperparameter λ controls strength."
+                            },
+                            {
+                                q: "Difference between bagging and boosting?",
+                                a: "Bagging (Bootstrap Aggregating): parallel ensemble, trains models independently on random subsets, averages predictions, reduces variance. Example: Random Forest. Boosting: sequential ensemble, each model corrects previous errors, focuses on hard examples, reduces bias. Examples: AdaBoost, Gradient Boosting, XGBoost. Boosting more powerful but prone to overfitting."
+                            },
+                            {
+                                q: "How do you evaluate a machine learning model?",
+                                a: "Classification: accuracy, precision, recall, F1, ROC-AUC, confusion matrix. Regression: MAE, MSE, RMSE, R², adjusted R². Use cross-validation (k-fold) for robust estimates. Check: training vs validation performance (overfitting), learning curves, feature importance, residual analysis. Business metrics matter most (profit, user satisfaction)."
+                            },
+                            {
+                                q: "Explain feature engineering and its importance",
+                                a: "Creating new features from raw data to improve model performance. Techniques: creating interactions, polynomial features, binning continuous variables, encoding categoricals (one-hot, target), date features (day/month/year), domain knowledge features, aggregations, text features (TF-IDF). Often bigger impact than algorithm choice. Requires domain expertise."
+                            },
+                            {
+                                q: "What is cross-validation and why do we use it?",
+                                a: "Technique for assessing model generalization. K-fold: split data into k parts, train on k-1, validate on 1, repeat k times, average results. Prevents overfitting to specific train/test split. Stratified k-fold maintains class distribution. Leave-one-out for small datasets. Time series: use time-based splits. Use for: model selection, hyperparameter tuning."
+                            },
+                            {
+                                q: "Explain dimensionality reduction techniques",
+                                a: "PCA (Principal Component Analysis): linear transformation to uncorrelated components, preserves variance. Good for visualization, noise reduction. t-SNE: non-linear, preserves local structure, great for visualization, computationally expensive. LDA: supervised, maximizes class separation. Feature selection: filter (correlation), wrapper (RFE), embedded (Lasso). Choose based on: linearity, interpretability needs, computational cost."
+                            }
+                        ],
+                        behavioral: [
+                            {
+                                q: "How do you communicate technical findings to non-technical stakeholders?",
+                                a: "Use visuals (charts, dashboards), avoid jargon, focus on business impact ($, %, time saved), tell data stories, use analogies, provide context, executive summaries first then details. Practice: 'So what?' test - explain why it matters. Use tools like Tableau, PowerBI. Test understanding by asking questions. Tailor detail level to audience."
+                            },
+                            {
+                                q: "Describe a data project from start to finish",
+                                a: "STAR: 1) Problem definition with stakeholders, define success metrics. 2) Data collection/acquisition. 3) EDA - understand distributions, correlations, outliers. 4) Cleaning - handle missing, duplicates, errors. 5) Feature engineering. 6) Model selection/training. 7) Validation/testing. 8) Deployment. 9) Monitoring. Emphasize iterations, A/B testing, stakeholder communication throughout."
+                            },
+                            {
+                                q: "How do you ensure data quality?",
+                                a: "Validation checks: completeness, uniqueness, consistency, validity, accuracy, timeliness. Automated tests, data profiling, schema validation, outlier detection. Document data lineage, establish data governance, regular audits. Work with data owners, implement monitoring/alerts. Use tools: Great Expectations, dbt tests. Prevention better than correction."
+                            },
+                            {
+                                q: "Tell me about a time your analysis led to actionable insights",
+                                a: "STAR format: Describe specific business problem, data analyzed, analytical approach (statistical tests, models, visualizations), key findings uncovered, recommendations made, actions taken by business, measurable results (increased revenue, reduced costs, improved efficiency). Show: analytical thinking, business acumen, communication skills, impact."
+                            }
+                        ]
+                    },
+                    devops: {
+                        title: "DevOps Engineer",
+                        color: "#326ce5",
+                        technical: [
+                            {
+                                q: "Explain the concept of Infrastructure as Code (IaC)",
+                                a: "IaC manages infrastructure through code instead of manual processes. Tools: Terraform (multi-cloud, declarative), CloudFormation (AWS), Ansible (configuration management), Pulumi (real programming languages). Benefits: version control with Git, reproducibility, automated testing, consistency across environments, easier rollbacks, documentation as code. Treat infrastructure like application code."
+                            },
+                            {
+                                q: "What is the difference between Docker and Kubernetes?",
+                                a: "Docker: containerization platform, packages app + dependencies into containers, runs on single host, docker-compose for multi-container. Kubernetes: container orchestration, manages containers across clusters, auto-scaling, self-healing, load balancing, rolling updates, service discovery. Docker builds containers, Kubernetes orchestrates them at scale."
+                            },
+                            {
+                                q: "How do you implement CI/CD pipelines?",
+                                a: "Tools: Jenkins, GitLab CI, GitHub Actions, CircleCI. Pipeline: 1) Code commit triggers build. 2) Run linters/static analysis. 3) Unit tests. 4) Build artifacts/Docker images. 5) Integration tests. 6) Security scanning (SAST, dependency check). 7) Deploy to staging. 8) Smoke tests. 9) Deploy to production. 10) Monitor. Include: rollback strategy, notifications, approval gates for prod."
+                            },
+                            {
+                                q: "Explain blue-green deployment vs canary deployment",
+                                a: "Blue-Green: maintain 2 identical prod environments. Deploy to inactive one, test, switch traffic instantly via load balancer, keep old for quick rollback. Fast, but double infrastructure cost. Canary: deploy to subset of servers/users (5%), monitor error rates/metrics, gradually increase (25%, 50%, 100%) if stable. Safer, catches issues early, slower rollout. Choose based on risk tolerance."
+                            },
+                            {
+                                q: "What are the key metrics you monitor in production?",
+                                a: "Golden Signals (Google SRE): 1) Latency - response time, p50/p95/p99 percentiles. 2) Traffic - requests/sec, bandwidth. 3) Errors - error rate, types. 4) Saturation - CPU, memory, disk, network utilization. Also: availability/uptime, apdex score, custom business metrics. Tools: Prometheus + Grafana, Datadog, New Relic, CloudWatch. Set up alerts with proper thresholds."
+                            },
+                            {
+                                q: "How do you handle secrets management?",
+                                a: "Never commit secrets to Git. Use: HashiCorp Vault (dynamic secrets, encryption, access control), AWS Secrets Manager, Azure Key Vault, environment variables (less secure). Rotate secrets regularly, principle of least privilege, audit access, encrypt at rest/transit. For Kubernetes: use Sealed Secrets or external secrets operator. Scan repos for leaked secrets (git-secrets, truffleHog)."
+                            },
+                            {
+                                q: "Explain container orchestration",
+                                a: "Automates deployment, scaling, management of containerized apps. Features: scheduling (place containers on nodes), health checks, auto-restart, load balancing, service discovery, rolling updates, resource limits, networking, storage orchestration. Kubernetes components: master (API server, scheduler, controller), nodes (kubelet, kube-proxy), etcd (state store). Alternatives: Docker Swarm, ECS, Nomad."
+                            },
+                            {
+                                q: "What is GitOps and how does it work?",
+                                a: "Git as single source of truth for infrastructure and applications. Declarative configs in Git → automated sync to cluster. Tools: ArgoCD, Flux. Workflow: 1) Developers push to Git. 2) GitOps operator detects changes. 3) Automatically applies to Kubernetes. Benefits: audit trail, easy rollback, better security (no kubectl access needed), consistency. Pull-based deployment instead of push."
+                            },
+                            {
+                                q: "How do you ensure high availability?",
+                                a: "Strategies: 1) Redundancy - multiple instances, AZs, regions. 2) Load balancing - distribute traffic. 3) Auto-scaling - handle traffic spikes. 4) Health checks - remove unhealthy instances. 5) Database replication - master-slave, multi-master. 6) Backup/disaster recovery - automated backups, tested restore. 7) Monitoring/alerting - detect issues fast. 8) Chaos engineering - test resilience. Target SLA: 99.9% (8.76h downtime/year)."
+                            },
+                            {
+                                q: "Explain the concept of immutable infrastructure",
+                                a: "Instead of updating servers, replace them entirely. Build new image with changes → deploy new instances → terminate old. Benefits: consistency, easy rollback, no configuration drift, simpler deployments, better security. Implement with: AMIs, Docker images, Kubernetes deployments. Treat servers as cattle not pets. Popular with cloud-native apps. Tools: Packer for image building."
+                            }
+                        ],
+                        behavioral: [
+                            {
+                                q: "How do you handle production incidents?",
+                                a: "Incident Response: 1) Detect via monitoring/alerts. 2) Assess severity (SEV1-critical, SEV2-high, SEV3-medium). 3) Assemble war room. 4) Communicate to stakeholders (status page). 5) Mitigate first (rollback, scale), debug later. 6) Document timeline. 7) Write blameless postmortem - what happened, why, how to prevent. 8) Implement action items. Focus: MTTR (mean time to recovery) over MTBF."
+                            },
+                            {
+                                q: "Describe your experience with cloud platforms",
+                                a: "AWS services: EC2 (compute), S3 (storage), RDS (database), Lambda (serverless), ECS/EKS (containers), CloudWatch (monitoring), IAM (security). Cost optimization: right-sizing, reserved instances, spot instances, auto-scaling, S3 lifecycle policies. Security: VPC, security groups, encryption, least privilege IAM. Multi-region for DR. Infrastructure as Code with Terraform. Monitoring and logging setup."
+                            },
+                            {
+                                q: "How do you balance automation with manual processes?",
+                                a: "Automate: repetitive tasks, deployments, testing, monitoring, backups, scaling. Keep manual: emergency procedures (break glass), complex decisions, creative problem-solving. Principle: automate toil (repetitive, no value, grows with service). Start with most painful/frequent tasks. Document before automating. Include human checkpoints for critical operations. Gradually increase automation as confidence grows."
+                            },
+                            {
+                                q: "Tell me about a time you improved deployment processes",
+                                a: "STAR: Situation - deployment took 4 hours, manual steps, frequent errors. Task - reduce time and errors. Action - implemented CI/CD pipeline (Jenkins), containerized apps (Docker), automated testing, infrastructure as code (Terraform), blue-green deployment. Result - deployment time reduced to 15 minutes, 80% fewer errors, 10x more frequent releases, improved team morale. Lessons learned and next improvements."
+                            }
+                        ]
+                    },
+                    // Shortened versions for other roles with sample Q&A
+                    ml_engineer: {
+                        title: "Machine Learning Engineer",
+                        color: "#ff6f00",
+                        technical: [
+                            {
+                                q: "How do you deploy ML models to production?",
+                                a: "Approaches: 1) REST API (Flask/FastAPI wrapped in Docker). 2) Model serving frameworks (TensorFlow Serving, TorchServe, Triton). 3) Cloud services (SageMaker, Vertex AI, Azure ML). 4) Batch predictions (Airflow/Luigi). 5) Edge deployment (TensorFlow Lite, ONNX). Pipeline: train → validate → version → containerize → deploy → monitor. A/B test new models. Implement canary deployments. Version models with MLflow/DVC."
+                            },
+                            {
+                                q: "What is model drift and how do you detect it?",
+                                a: "Types: 1) Data drift - input distributions change (concept drift). 2) Concept drift - relationship between X and Y changes. Detection: monitor prediction distributions, feature statistics (PSI - Population Stability Index), model accuracy over time, KL divergence. Tools: Evidently, WhyLabs. Solutions: automated retraining pipelines, ensemble methods, online learning. Set up alerts for drift thresholds."
+                            },
+                            {
+                                q: "How do you optimize model inference speed?",
+                                a: "Techniques: 1) Quantization - reduce precision (FP32→INT8). 2) Pruning - remove unimportant weights. 3) Knowledge distillation - train smaller model. 4) ONNX Runtime - optimized inference. 5) Batch predictions - process multiple at once. 6) Caching - for repeated inputs. 7) GPU/TPU acceleration. 8) Optimize preprocessing. 9) Model architecture - use efficient models (MobileNet, EfficientNet). Measure latency vs accuracy tradeoff."
+                            },
+                            {
+                                q: "Explain model versioning and tracking",
+                                a: "Track: model code, hyperparameters, training data version, metrics, artifacts. Tools: MLflow (experiments, models, registry), DVC (data + model versioning with Git), Weights & Biases, Neptune. Organize: model registry with staging/production stages, semantic versioning, metadata tagging. Benefits: reproducibility, rollback capability, A/B testing, audit trail. Automate with CI/CD."
+                            },
+                            {
+                                q: "How do you scale machine learning systems?",
+                                a: "Training: distributed training (Horovod, PyTorch DDP), parameter servers, data parallelism, model parallelism, gradient accumulation. Inference: horizontal scaling (multiple replicas), load balancing, caching, batch processing, GPU optimization. Infrastructure: Kubernetes for orchestration, autoscaling based on queue length/latency. Database: feature store for fast lookup. Pipeline: Kubeflow, SageMaker Pipelines."
+                            },
+                            {
+                                q: "Explain A/B testing for ML models",
+                                a: "Deploy new model to subset of traffic (10%), compare against baseline. Metrics: business KPIs (conversion, revenue), model metrics (accuracy, latency), user experience. Statistical significance testing (t-test, chi-square). Duration: enough samples for confidence. Tools: feature flags (LaunchDarkly), experimentation platforms. Gradually increase traffic if successful. Multi-armed bandit for dynamic allocation."
+                            },
+                            {
+                                q: "What is feature store and why is it useful?",
+                                a: "Centralized repository for ML features. Solves: training-serving skew, feature reuse, consistency. Components: offline store (historical data for training), online store (low-latency for serving), feature registry (metadata). Tools: Feast, Tecton, AWS Feature Store. Benefits: faster development, consistency between train/serve, sharing features across teams, monitoring, versioning."
+                            },
+                            {
+                                q: "Explain the ML lifecycle from data to deployment",
+                                a: "1) Data collection/labeling. 2) EDA and validation. 3) Feature engineering and selection. 4) Model development/experimentation. 5) Training at scale. 6) Evaluation and validation. 7) Model packaging/versioning. 8) Deployment (API/batch). 9) Monitoring (performance, drift). 10) Retraining pipeline. Use MLOps tools: MLflow, Kubeflow, SageMaker. Automate with CI/CD. Track everything for reproducibility."
+                            },
+                            {
+                                q: "What are the challenges in serving ML models at scale?",
+                                a: "Challenges: 1) Latency - real-time requirements (use caching, optimization). 2) Throughput - handle high QPS (horizontal scaling). 3) Memory - large models (model compression, quantization). 4) Cost - GPU expensive (batch when possible). 5) Drift - model degrades (monitoring, retraining). 6) Versioning - multiple models (canary, A/B). 7) Reliability - high availability (redundancy). 8) Security - model stealing (API rate limiting)."
+                            },
+                            {
+                                q: "How do you monitor ML models in production?",
+                                a: "Monitor: 1) Model performance - accuracy, precision, recall over time. 2) Prediction distribution - detect shifts. 3) Feature distribution - data drift. 4) System metrics - latency, throughput, errors. 5) Business metrics - conversion, revenue impact. Tools: Prometheus + Grafana, custom dashboards, ML monitoring (Arize, Fiddler). Set up alerts, automated retraining triggers. Log predictions for debugging. Regular model audits."
+                            }
+                        ],
+                        behavioral: [
+                            {
+                                q: "How do you collaborate with data scientists?",
+                                a: "Communication: regular sync meetings, shared Slack channels. Handoff: clear documentation of model requirements, input/output specs, dependencies. Feedback loop: productionization constraints (latency, memory), model complexity. Shared tools: same frameworks, notebooks in Git. Code reviews together. Understanding: learn their experimental process, they learn production requirements. Bridge research to production gap."
+                            },
+                            {
+                                q: "Describe a challenging ML deployment you handled",
+                                a: "STAR: Situation - model took 5sec inference, needed <100ms. Task - optimize without accuracy loss. Action - profiled bottlenecks (preprocessing was slow), optimized data pipeline, implemented batching, used ONNX runtime, model quantization, caching for common inputs. Monitoring setup for latency and accuracy. Result - reduced to 80ms, maintained 98% accuracy, deployed with gradual rollout. Learned importance of early production considerations."
+                            },
+                            {
+                                q: "How do you ensure model reliability?",
+                                a: "Testing: unit tests for preprocessing, integration tests for pipeline, load testing. Validation: holdout sets, cross-validation, check edge cases. Monitoring: continuous accuracy tracking, drift detection, alerts. Fallbacks: default predictions for failures, circuit breakers. Versioning: easy rollback to previous model. Documentation: model cards with limitations. Regular audits for bias and fairness. Gradual rollouts with A/B testing."
+                            },
+                            {
+                                q: "Tell me about optimizing an ML system for performance",
+                                a: "STAR: Describe specific bottleneck (training time, inference latency, cost). Analysis: profiling, identifying constraints. Solution: distributed training, better hardware, algorithm changes, caching, batch processing. Trade-offs considered: accuracy vs speed, cost vs performance. Metrics improved: 5x faster training, 50% cost reduction. Tools used. Impact on business: faster iterations, more experiments, better models deployed."
+                            }
+                        ]
+                    },
+                    frontend: {
+                        title: "Frontend Developer",
+                        color: "#61dafb",
+                        technical: [
+                            {
+                                q: "Explain the event loop in JavaScript",
+                                a: "Single-threaded execution model. Call Stack - executes synchronous code (LIFO). Web APIs - handle async tasks (setTimeout, fetch, DOM events). Callback Queue (Task Queue) - holds completed async callbacks. Event Loop - checks if call stack empty, moves callbacks from queue to stack. Microtask Queue (Promises, queueMicrotask) - higher priority than callback queue. Order: sync code → microtasks → macrotasks. Enables non-blocking asynchronous programming."
+                            },
+                            {
+                                q: "What are closures and how do they work?",
+                                a: "Function that has access to outer function's scope even after outer function returns. Lexical scoping - inner function remembers variables from where it was defined. Use cases: data privacy (private variables), function factories, event handlers, callbacks, partial application. Example: counter function maintaining state. Memory consideration - closures keep references, can cause memory leaks if not careful."
+                            },
+                            {
+                                q: "Difference between var, let, and const?",
+                                a: "var: function-scoped, hoisted (initialized undefined), redeclarable, pre-ES6. let: block-scoped, hoisted but temporal dead zone (not accessible before declaration), not redeclarable. const: block-scoped, must initialize, can't reassign (but objects/arrays mutable). Best practice: default to const, use let when need reassignment, avoid var. Prevents bugs from scope leaks."
+                            },
+                            {
+                                q: "How does React's reconciliation work?",
+                                a: "Reconciliation (diffing algorithm): 1) Compare virtual DOM trees. 2) Same element type - update props. 3) Different type - unmount old, mount new. 4) Keys for lists - track elements efficiently, prevent unnecessary re-renders. Fiber architecture - incremental rendering, can pause/resume. Optimization: React.memo (prevent re-render if props same), useMemo (expensive calculations), useCallback (function reference stability)."
+                            },
+                            {
+                                q: "Explain promises and async/await",
+                                a: "Promise: object representing eventual completion/failure of async operation. States: pending, fulfilled, rejected. Methods: .then(), .catch(), .finally(). Promise.all (parallel), Promise.race (first to settle). Async/await: syntactic sugar over promises, makes async code look synchronous. async function returns promise. await pauses execution until promise resolves. Error handling with try/catch. Improves readability."
+                            },
+                            {
+                                q: "What is the difference between == and ===?",
+                                a: "== (loose equality): type coercion before comparison. '5' == 5 is true. Unpredictable with type conversion rules. === (strict equality): no type coercion, checks type and value. '5' === 5 is false. Best practice: always use ===, !== for predictability. Only exception: checking null/undefined (if (x == null) checks both). Avoid == to prevent bugs."
+                            },
+                            {
+                                q: "How do you optimize frontend performance?",
+                                a: "1) Code splitting (React.lazy, dynamic imports). 2) Lazy loading (images, routes, components). 3) Bundle optimization (tree shaking, minification, compression). 4) Image optimization (WebP, responsive images, lazy loading). 5) Caching (service workers, CDN, browser cache). 6) Reduce re-renders (React.memo, useMemo, useCallback). 7) Debounce/throttle events. 8) Web Workers for heavy computation. 9) Remove unused code. 10) Use Lighthouse for audits. Measure with Web Vitals (LCP, FID, CLS)."
+                            },
+                            {
+                                q: "Explain CSS specificity and inheritance",
+                                a: "Specificity: determines which CSS rule applies. Calculation: inline styles (1000) > IDs (100) > classes/attributes/pseudo-classes (10) > elements/pseudo-elements (1). !important overrides but avoid. Inheritance: some properties inherited from parent (color, font) others not (margin, padding). Use inherit, initial, unset keywords. Best practice: keep specificity low, use classes, avoid !important, BEM naming convention."
+                            },
+                            {
+                                q: "What are Web Workers and when would you use them?",
+                                a: "Run JavaScript in background threads, separate from main UI thread. Use for: heavy computations, data processing, image manipulation, large JSON parsing. Prevents UI freezing. Communication via postMessage (structured clone). Can't access DOM. Types: Dedicated (one script), Shared (multiple scripts), Service Workers (offline, caching). Trade-off: overhead of data transfer. Use when computation > 50ms."
+                            },
+                            {
+                                q: "How do you ensure cross-browser compatibility?",
+                                a: "1) Use modern build tools (Babel transpiles ES6+, PostCSS for CSS). 2) Polyfills for missing features. 3) CSS resets/normalizers. 4) Feature detection (Modernizr, @supports). 5) Progressive enhancement. 6) Test on target browsers (BrowserStack, real devices). 7) Use Can I Use to check support. 8) Avoid browser-specific code. 9) Vendor prefixes for CSS. 10) Graceful degradation for older browsers."
+                            }
+                        ],
+                        behavioral: [
+                            {
+                                q: "How do you approach responsive design?",
+                                a: "Mobile-first approach: design for small screens first, add complexity for larger. Use: CSS Grid/Flexbox for layouts, media queries for breakpoints (320px, 768px, 1024px, 1440px), relative units (rem, em, %), viewport units (vw, vh), responsive images (srcset, picture). Test on real devices and DevTools. Consider: touch targets 44px minimum, readable font 16px+, content hierarchy, performance on mobile networks."
+                            },
+                            {
+                                q: "Describe your experience with CSS frameworks",
+                                a: "Tailwind CSS: utility-first, highly customizable, smaller bundle with PurgeCSS, faster development but verbose HTML. Bootstrap: component library, good for prototypes, heavier, consistent design. CSS-in-JS (Styled Components, Emotion): scoped styles, dynamic styling, component co-location. When to use: rapid prototyping (Bootstrap), custom design (Tailwind), React apps (CSS-in-JS). Trade-offs: bundle size, learning curve, flexibility."
+                            },
+                            {
+                                q: "How do you ensure accessibility in web applications?",
+                                a: "1) Semantic HTML (nav, main, article, button). 2) ARIA labels when needed. 3) Keyboard navigation (tab order, focus indicators, skip links). 4) Screen reader testing (NVDA, JAWS, VoiceOver). 5) Color contrast ratio 4.5:1 minimum. 6) Alt text for images. 7) Form labels and error messages. 8) Focus management in SPAs. 9) Responsive text sizing. 10) Test with Lighthouse, axe DevTools. Follow WCAG 2.1 AA standards."
+                            },
+                            {
+                                q: "Tell me about a challenging UI/UX problem you solved",
+                                a: "STAR: Problem - users confused by multi-step form, 60% abandonment. Task - reduce friction. Action - implemented progress indicator, saved draft functionality, inline validation, better error messages, broke into smaller steps with smart defaults. Used analytics to track drop-off points. A/B tested changes. Result - abandonment reduced to 25%, completion time down 40%, positive user feedback. Lesson: user testing crucial."
+                            }
+                        ]
+                    },
+                    backend: {
+                        title: "Backend Engineer",
+                        color: "#68a063",
+                        technical: [
+                            { q: "Explain database indexing and when to use it", a: "Index creates data structure (B-tree, hash) for faster lookups. Pros: speeds up SELECT, WHERE, JOIN, ORDER BY queries. Cons: slows INSERT/UPDATE/DELETE, uses disk space. Create on: primary keys, foreign keys, frequently queried columns. Avoid on: low cardinality, small tables, frequently updated columns. Types: single-column, composite, unique, full-text. Monitor with EXPLAIN." },
+                            { q: "What is database normalization?", a: "Organizing data to reduce redundancy. 1NF: atomic values, no repeating groups. 2NF: 1NF + no partial dependencies. 3NF: 2NF + no transitive dependencies. BCNF: stricter 3NF. Benefits: data integrity, easier updates, less storage. Denormalization: intentionally add redundancy for read performance. Trade-off: normalization vs speed." },
+                            { q: "How do you design a RESTful API?", a: "Principles: 1) Resources as nouns (/users, /posts). 2) HTTP methods - GET (read), POST (create), PUT/PATCH (update), DELETE. 3) Status codes - 200 OK, 201 Created, 400 Bad Request, 401 Unauthorized, 404 Not Found, 500 Error. 4) Stateless. 5) JSON responses. 6) Versioning (/v1/). 7) Pagination, filtering. 8) Documentation (Swagger). 9) Security (auth, rate limiting)." },
+                            { q: "Explain caching strategies (Redis, Memcached)", a: "Cache Patterns: Cache-aside (app checks cache), Read-through (cache loads DB), Write-through (write both), Write-behind (async write). Redis: data structures, persistence, pub/sub. Memcached: simple key-value, faster. Eviction: LRU, LFU, TTL. Use for: sessions, query results, computed data. Trade-off: consistency vs performance." },
+                            { q: "What is the N+1 query problem and how do you solve it?", a: "Query for N items + separate query for each (N+1 total). Example: fetch posts + author for each. Solutions: 1) Eager loading - JOIN in single query. 2) Batch loading - DataLoader. 3) IN clause. 4) Caching. ORMs: select_related (JOIN), prefetch_related (batch). Monitor with query logging. Can cause major performance issues at scale." },
+                            { q: "How do you handle database transactions?", a: "ACID: Atomicity (all or nothing), Consistency (valid state), Isolation (concurrent safe), Durability (persist). Isolation levels: Read Uncommitted, Read Committed, Repeatable Read, Serializable. Use for: multi-step ops, financial ops, data consistency. Locks: optimistic (version check), pessimistic (lock rows). Avoid long transactions (deadlocks). BEGIN, COMMIT, ROLLBACK." },
+                            { q: "Explain message queues and when to use them", a: "Async communication. Producers send, consumers process. Tools: RabbitMQ (AMQP), Kafka (high throughput), AWS SQS/SNS. Benefits: decoupling, scalability, reliability (retry, DLQ), load leveling. Patterns: point-to-point, pub/sub. Use for: background jobs, event-driven, microservices, traffic spikes. Guarantees: at-least-once, exactly-once." },
+                            { q: "What is connection pooling?", a: "Reusable database connections instead of creating new per request. Reduces TCP handshake overhead. Config: min/max pool size, timeouts. Benefits: better performance, resource management. Tools: HikariCP, pg-pool. Monitor: pool size, wait time, leaks. Set max based on DB limits and load. Critical for scalability." },
+                            { q: "How do you ensure API security?", a: "1) Authentication - JWT, OAuth 2.0, API keys. 2) Authorization - RBAC. 3) HTTPS. 4) Input validation - prevent injection. 5) Rate limiting (429). 6) CORS config. 7) SQL injection - parameterized queries. 8) XSS/CSRF protection. 9) Security headers (CSP, HSTS). 10) Logging, monitoring, audits, dependency updates." },
+                            { q: "Explain rate limiting and throttling", a: "Limit requests per time window. Algorithms: Fixed window (simple, burst), Sliding window (accurate), Token bucket (bursts allowed), Leaky bucket (uniform). Implementation: Redis (INCR + EXPIRE), API gateways (Nginx, Kong). Return 429 + Retry-After header. Prevent abuse, ensure fair usage, protect resources. Different limits for auth/anon users." }
+                        ],
+                        behavioral: [
+                            { q: "How do you handle database migrations?", a: "1) Write migration scripts (forward + rollback). 2) Test in dev/staging. 3) Backup production. 4) Run during low-traffic. 5) Monitor for errors. 6) Rollback plan ready. Tools: Alembic, Flyway. Best practices: small changes, backward compatible, version control, automated tests, zero-downtime (blue-green). Document breaking changes." },
+                            { q: "Describe your experience with microservices", a: "Services by business capability, API gateway, service discovery. Communication: REST, gRPC, message queues. Challenges: distributed transactions (saga), consistency, debugging. Solutions: circuit breakers, distributed tracing (Jaeger), centralized logging (ELK). Benefits: independent deployment, team autonomy. Trade-offs: complexity, latency. When to use vs monolith." },
+                            { q: "How do you ensure code quality?", a: "1) Code reviews. 2) Unit tests - TDD, coverage. 3) Integration tests. 4) Linting (ESLint, Pylint). 5) Static analysis (SonarQube). 6) CI/CD automated testing. 7) Documentation. 8) Design patterns. 9) Refactoring. 10) Pair programming. Metrics: coverage, complexity, duplication. Regular retrospectives to improve processes." },
+                            { q: "Tell me about scaling a backend system", a: "STAR: Problem - 5s response time under 10K req/min. Analysis - profiled bottlenecks (DB queries, no caching). Actions: 1) DB indexes. 2) Redis caching. 3) Horizontal scaling + load balancer. 4) DB read replicas. 5) Connection pooling. 6) Async processing. Result - 200ms latency, handled 50K req/min, 99.9% uptime. Cost vs ROI analysis." }
+                        ]
+                    },
+                    qa_engineer: {
+                        title: "QA Engineer",
+                        color: "#0db7ed",
+                        technical: [
+                            { q: "What is the difference between functional and non-functional testing?", a: "Functional: validates features work as expected (login, checkout, search). Non-functional: tests quality attributes - performance (load, stress), security (penetration testing), usability (UX), scalability, reliability, compatibility. Both essential for production-ready software." },
+                            { q: "Explain the testing pyramid", a: "Bottom: Unit tests (70% - fast, cheap, test functions/methods). Middle: Integration tests (20% - test components together, APIs, DB). Top: E2E/UI tests (10% - slow, expensive, brittle, test user flows). Balance ensures good coverage without slow test suite. Google/Martin Fowler model." },
+                            { q: "What is test-driven development (TDD)?", a: "Red-Green-Refactor: 1) Write failing test first (Red). 2) Write minimal code to pass (Green). 3) Refactor for quality. Benefits: better design, testable code, fewer bugs, confidence in changes, living documentation. Requires discipline but pays off long-term." },
+                            { q: "How do you write effective test cases?", a: "1) Clear title/ID. 2) Preconditions. 3) Input data. 4) Steps to reproduce. 5) Expected result. 6) Actual result. 7) Priority/severity. Cover: happy path, edge cases, negative tests, boundary values. Use equivalence partitioning. Make independent, repeatable. Update with code changes." },
+                            { q: "Explain regression testing", a: "Re-running tests after code changes to ensure new code didn't break existing functionality. When: after bug fixes, new features, refactoring. Automate with CI/CD. Prioritize: critical path, frequently used features, recently changed areas. Tools: Selenium, Cypress, JUnit. Balance coverage vs execution time." },
+                            { q: "What is the difference between smoke and sanity testing?", a: "Smoke: broad, shallow testing of critical functionality after build (Can we proceed?). Checks basic features work. Usually automated. Sanity: narrow, deep testing of specific area after bug fix or minor change (Is this fixed?). Usually manual. Both are subset of regression testing. Quick feedback." },
+                            { q: "How do you perform API testing?", a: "Test: endpoints, request/response format, status codes (200, 400, 401, 500), authentication, error handling, data validation, performance. Tools: Postman, REST Assured, SoapUI. Verify: correct data returned, DB state changes, edge cases. Automate with CI/CD. Mock external dependencies." },
+                            { q: "Explain continuous testing in DevOps?", a: "Automated testing throughout CI/CD pipeline. On each commit: unit tests → integration tests → security scans → deployment to staging → smoke tests → E2E tests. Fast feedback, catch bugs early, shift left testing. Requires: test automation, infrastructure as code, monitoring. Enables frequent releases." },
+                            { q: "What is the difference between verification and validation?", a: "Verification: 'Are we building the product right?' - checks if software meets specifications (code reviews, static analysis, inspections). Validation: 'Are we building the right product?' - checks if software meets user needs (testing, UAT). Verification without validation delivers wrong product correctly." },
+                            { q: "How do you handle test data management?", a: "Challenges: realistic data, privacy (mask PII), consistency, isolation. Strategies: 1) Data factories/builders. 2) Test database per environment. 3) Data seeding scripts. 4) Mocking/stubbing. 5) Synthetic data generation. 6) Cleanup after tests. 7) Version control test data. Fresh data for each test run." }
+                        ],
+                        behavioral: [
+                            { q: "How do you communicate bugs to developers?", a: "Clear bug reports: 1) Descriptive title. 2) Steps to reproduce (detailed). 3) Expected vs actual behavior. 4) Screenshots/videos/logs. 5) Environment (OS, browser, version). 6) Severity/priority. 7) Possible root cause if known. Be objective, respectful, collaborative. Use bug tracking system (Jira). Verify before reporting. Provide context." },
+                            { q: "Describe handling a critical production bug", a: "STAR: Situation - payment processing failed, affecting customers. Task - identify, fix, prevent. Action - 1) Gathered logs, reproduced. 2) Alerted team, created P1 ticket. 3) Worked with dev to identify race condition. 4) Tested hotfix in staging. 5) Verified production fix. 6) Postmortem - added integration tests. Result - fixed in 2 hours, prevented recurrence, improved monitoring." },
+                            { q: "How do you prioritize testing tasks?", a: "Factors: 1) Business impact/risk. 2) User-facing features vs backend. 3) Complexity/likelihood of bugs. 4) Recently changed code. 5) Deadline constraints. 6) Dependencies. Use risk-based testing matrix. Focus on critical path first. Balance: new features vs regression. Communicate priorities with team. Adapt based on findings." },
+                            { q: "Tell me about implementing a testing strategy", a: "STAR: Situation - manual testing, slow releases. Task - implement automation. Action - 1) Analyzed test coverage gaps. 2) Chose tools (Selenium, Jest). 3) Trained team. 4) Started with smoke tests. 5) Added to CI/CD. 6) Expanded coverage gradually. 7) Code reviews for tests. Result - 70% automation, releases doubled, bugs caught early, team productivity up 40%." }
+                        ]
+                    },
+                    product_manager: {
+                        title: "Product Manager",
+                        color: "#ff6b6b",
+                        technical: [
+                            { q: "How do you prioritize product features?", a: "Frameworks: RICE (Reach×Impact×Confidence/Effort), MoSCoW (Must/Should/Could/Won't), Kano (basic/performance/excitement), Value vs Effort matrix. Consider: user value, business goals (revenue, retention), technical feasibility, dependencies, strategic alignment. Balance quick wins with long-term vision. Involve: stakeholders, users, engineering. Re-prioritize regularly. Document decisions." },
+                            { q: "What metrics do you use to measure product success?", a: "North Star metric (primary value driver), Engagement (DAU/MAU, session length, features used), Retention (D1/D7/D30, cohort analysis, churn), Growth (acquisition, activation, virality), Revenue (MRR, ARPU, LTV/CAC), Satisfaction (NPS, CSAT, reviews). Leading vs lagging indicators. Align to business objectives. Segment by user type." },
+                            { q: "How do you conduct user research?", a: "Qualitative: user interviews (1-on-1), usability testing, field studies, diary studies. Quantitative: surveys, analytics, A/B testing, cohort analysis. Synthesis: affinity mapping, personas, journey maps. Recruit from: existing users, target market. Ask open-ended questions, observe behavior. Combine methods. Continuous discovery. Share insights with team." },
+                            { q: "Explain the product development lifecycle", a: "Discovery: research, define problem, validate need. Define: requirements, user stories, acceptance criteria. Design: wireframes, prototypes, user testing. Build: agile sprints, collaboration with engineering. Test: QA, beta testing, dogfooding. Launch: rollout strategy, communication. Measure: track metrics, gather feedback. Iterate: improve based on data. Repeat. Stay user-focused throughout." },
+                            { q: "What is your approach to roadmapping?", a: "Timeframes: Now (0-3 months, committed), Next (3-6 months, high confidence), Later (6+ months, themes). Format: timeline, swimlanes by theme/team. Include: features, initiatives, dependencies, milestones. Balance: new features vs tech debt vs optimization. Review quarterly. Communicate: different versions for different audiences (exec, eng, customers). Flexible, not rigid commitments." },
+                            { q: "How do you write effective product requirements?", a: "Format: User story ('As X, I want Y, so that Z'), acceptance criteria, edge cases, mockups/wireframes. Include: context, user problem, success metrics, dependencies, out of scope. Avoid: technical implementation details (how). Make: specific, measurable, testable. Collaborate with engineering, design. Use tools: Jira, Confluence, Figma. Groom regularly. Test understanding with team." },
+                            { q: "Explain A/B testing in product development", a: "Hypothesis-driven experimentation. Process: 1) Form hypothesis. 2) Define metrics (primary, secondary, guardrails). 3) Design experiment (control vs variant). 4) Determine sample size, duration. 5) Implement tracking. 6) Analyze results (statistical significance). 7) Ship winner or iterate. Multivariate for multiple changes. Tools: Optimizely, LaunchDarkly. Avoid: p-hacking, stopping early, novelty effects." },
+                            { q: "How do you define and track OKRs?", a: "OKRs (Objectives and Key Results): Objective - qualitative goal. Key Results - quantitative outcomes (3-5 per objective). Characteristics: ambitious (60-70% confidence), measurable, time-bound (quarterly). Cascade from company to team to individual. Review weekly, score quarterly. Focus, alignment, transparency. Differentiate from KPIs (ongoing) and projects (how)." },
+                            { q: "What is product-market fit and how do you know when you have it?", a: "When product satisfies strong market demand. Signs: users love it, high retention (40%+ retained over time), organic growth, willing to pay,hard to keep up with demand, Sean Ellis test (40%+ 'very disappointed' if gone). Measure: retention cohorts, NPS, word-of-mouth growth, sales velocity. PMF before scaling. Continuous validation as market evolves." },
+                            { q: "How do you work with engineering teams?", a: "Build trust: understand technical constraints, don't dictate solutions. Collaborate early: involve in discovery, get feasibility input. Clear communication: detailed requirements, answer questions promptly. Respect: their expertise, push back, time. Shield from: constant pivots, unclear requirements. Provide context: why (user problem), not just what. Manage expectations: scope/timeline tradeoffs. Celebrate wins together." }
+                        ],
+                        behavioral: [
+                            { q: "How do you handle stakeholder conflicts?", a: "Listen actively to all perspectives, understand underlying motivations/concerns. Find common ground - shared goals. Use data to support decisions objectively. Present trade-offs clearly (scope, time, resources). Seek win-win solutions, compromise when needed. Escalate to exec when deadlocked. Document decisions. Maintain relationships - conflict is normal in product work." },
+                            { q: "Describe launching a product from idea to market", a: "STAR: Situation - identified user pain point through research. Task - define and launch solution. Action - 1) Validated problem (interviews). 2) Competitive analysis. 3) Defined MVP scope. 4) Created roadmap. 5) Collaborated with design/eng. 6) Beta testing. 7) GTM strategy (marketing, sales enablement). 8) Phased rollout. Result - 20% adoption in 3 months, 85 NPS, $500K ARR, became flagship feature." },
+                            { q: "Tell me about a product decision you regret", a: "Built feature customers requested without validating need deeply. STAR: shipped complex feature, low adoption (5%). Learned: distinguish 'nice to have' from real pain, validate with behavior not just words, consider opportunity cost, start simple (MVP). Action taken: sunset feature, refocus on core value prop. Result - simplified product, better metrics. Lesson: validate ruthlessly, say no more." },
+                            { q: "How do you handle feature requests from customers?", a: "Thank them for feedback, understand underlying need (5 whys). Log in system for patterns. Don't commit immediately. Evaluate against: roadmap fit, user segment size, alignment to strategy, effort. Consider alternatives that solve need. Communicate decision back with reasoning. If 'no', explain what we're doing instead and why. If 'yes', share timeline. Manage expectations. Relationship over any single feature." }
+                        ]
+                    },
+                    business_analyst: {
+                        title: "Business Analyst",
+                        color: "#4a90e2",
+                        technical: [
+                            { q: "What is requirements gathering and how do you do it?", a: "Collect business needs through: stakeholder interviews (one-on-one, group), JAD sessions (Joint Application Development), surveys, document analysis (existing systems, processes), observation, prototype feedback. Elicitation techniques: brainstorming, focus groups, interface analysis. Document as: user stories, use cases, BRD (Business Requirements Document), FRD (Functional Requirements Document). Ensure: SMART requirements, traceability matrix." },
+                            { q: "What is gap analysis?", a: "Compare current state (AS-IS) vs desired future state (TO-BE). Steps: 1) Document current state. 2) Define target state. 3) Identify gaps in: processes, technology, people, data. 4) Prioritize gaps by impact. 5) Recommend solutions with cost-benefit. 6) Create roadmap. Tools: process maps, SWOT, fishbone diagrams. Output: gap analysis report, action plan." },
+                            { q: "How do you create use cases and user stories?", a: "Use Cases: Actor, Goal, Preconditions, Main Flow, Alternative Flows, Postconditions, Exceptions. Detail level: brief, casual, fully-dressed. User Stories: 'As a [role], I want [feature] so that [benefit]'. Include: acceptance criteria (Given-When-Then), story points, Definition of Done. INVEST principles: Independent, Negotiable, Valuable, Estimable, Small, Testable. Tools: Jira, Azure DevOps." },
+                            { q: "What is SWOT analysis?", a: "Strategic planning framework. Strengths (internal, positive), Weaknesses (internal, negative), Opportunities (external, positive), Threats (external, negative). Use for: project assessment, competitive analysis, strategic planning. Conduct workshops with stakeholders. Convert to actionable strategies: SO (leverage strengths for opportunities), WO (overcome weaknesses to pursue opportunities), ST (use strengths to mitigate threats), WT (minimize weaknesses and threats)." },
+                            { q: "Explain business process modeling", a: "Visual representation of business processes. Notations: BPMN (Business Process Model and Notation), UML Activity Diagrams, Flowcharts, Swimlane Diagrams. Elements: events, activities, gateways, flows, pools/lanes. Steps: 1) Identify process. 2) Define scope/boundaries. 3) Map AS-IS process. 4) Analyze inefficiencies. 5) Design TO-BE process. 6) Validate with stakeholders. Tools: Visio, Lucidchart, Bizagi. Benefits: clarity, optimization opportunities, documentation." },
+                            { q: "What tools do you use for data analysis?", a: "SQL: query databases, join tables, aggregate data. Excel: pivot tables, VLOOKUP, charts, statistical functions. Power BI/Tableau: interactive dashboards, data visualization. Python/R: advanced analytics, automation. Tools: Google Analytics (web metrics), SPSS (statistical analysis). Techniques: descriptive statistics, trend analysis, cohort analysis, forecasting. Present findings in: executive summaries, visualizations, recommendations." },
+                            { q: "How do you validate requirements?", a: "Techniques: 1) Walkthroughs - review with stakeholders. 2) Prototypes - visual validation. 3) Test scenarios - ensure testable. 4) Peer reviews. 5) Traceability matrix - ensure coverage. 6) Acceptance criteria verification. Validation checks: completeness, consistency, feasibility, clarity, testability, compliance. Formal sign-off from stakeholders. Manage changes through change control process. Avoid: gold plating, scope creep." },
+                            { q: "What is stakeholder analysis?", a: "Identify and prioritize stakeholders. Matrix: Power vs Interest (High/Low). Categories: Key Players (high power & interest), Keep Satisfied (high power, low interest), Keep Informed (low power, high interest), Minimal Effort (low both). Document: names, roles, interests, influence, communication preferences. Engagement strategies: collaborate with key players, consult affected groups. Tools: RACI matrix (Responsible, Accountable, Consulted, Informed). Regular stakeholder mapping updates." },
+                            { q: "What is your experience with data modeling?", a: "ER Diagrams (Entity-Relationship): entities, attributes, relationships (one-to-one, one-to-many, many-to-many). Normalization: 1NF, 2NF, 3NF to reduce redundancy. Logical vs Physical models. UML Class Diagrams for object-oriented. Tools: ERwin, MySQL Workbench, Lucidchart. Collaborate with database architects, developers. Ensure: data integrity, performance, scalability. Data dictionary documentation." },
+                            { q: "How do you perform feasibility studies?", a: "Assess project viability. Types: Technical (can we build it?), Economic (is it cost-effective?), Operational (will it work in practice?), Legal (compliance?), Schedule (can we deliver on time?). Analyze: costs, benefits, risks, alternatives. Techniques: cost-benefit analysis, ROI calculation, risk assessment. Deliverable: feasibility report with go/no-go recommendation. Consider: resource availability, organizational fit." },
+                            { q: "What is requirements traceability?", a: "Link requirements to: business objectives, design specs, test cases, deliverables. Traceability Matrix: Requirement ID, Description, Source, Priority, Status, Design Reference, Test Case, Defect Link. Benefits: impact analysis for changes, coverage verification, compliance, audit trail. Forward tracing (requirements to deliverables), Backward tracing (deliverables to requirements). Maintain throughout project lifecycle. Tools: Jira, Azure DevOps, IBM DOORS." },
+                            { q: "Explain different types of documentation you create", a: "BRD (Business Requirements Document): high-level business needs, objectives, scope. FRD (Functional Requirements Document): detailed features, user interactions. SRS (Software Requirements Specification). Use Cases, User Stories. Process Maps (AS-IS, TO-BE). Data Flow Diagrams. Wireframes/Mockups. Test Cases. Training Materials. SOPs (Standard Operating Procedures). Maintain: version control, stakeholder reviews, templates for consistency." },
+                            { q: "What is the role of a BA in agile methodology?", a: "Responsibilities: product backlog refinement, user story creation, acceptance criteria definition, sprint planning participation, clarify requirements during sprint, UAT coordination, demo preparation. Collaborate closely with Product Owner, developers, QA. Continuous requirements grooming. Adapt documentation (lighter, iterative). Facilitate: three amigos meetings (BA, Dev, QA), retrospectives. Balance: agile flexibility with necessary documentation. Embed with team." },
+                            { q: "How do you conduct cost-benefit analysis?", a: "Compare costs vs benefits of solution. Costs: development, implementation, training, maintenance, opportunity cost. Benefits: increased revenue, cost savings, productivity gains, risk reduction. Quantify where possible. Calculate: ROI = (Benefits - Costs) / Costs × 100%, Payback Period, NPV. Intangible benefits: customer satisfaction, brand value. Present: breakeven analysis, sensitivity analysis. Timeframe: typically 3-5 years." },
+                            { q: "What is MoSCoW prioritization?", a: "Must Have: critical, non-negotiable, legal/regulatory. Should Have: important, not vital, workarounds exist. Could Have: desirable, nice-to-have, low impact if excluded. Won't Have This Time: lowest priority, future consideration. Apply to: requirements, features. Benefits: clear priorities, manage stakeholder expectations, scope management. Timeboxing: deliver Must+Should in phase 1, Could in phase 2. Review priorities regularly. Similar to: Kano model." }
+                        ],
+                        behavioral: [
+                            { q: "How do you handle conflicting requirements?", a: "Listen to all stakeholders actively, understand root causes (5 Whys), identify underlying needs vs wants. Facilitate: workshops to discuss trade-offs, use data/metrics to support decisions. Prioritization frameworks: MoSCoW, RICE, business value. Find win-win solutions where possible. Document decisions and rationale. Escalate to steering committee if deadlocked. Maintain neutral stance, focus on business objectives. Ensure all voices heard, manage politics professionally." },
+                            { q: "Describe conducting a requirements workshop", a: "STAR: Planned workshop for CRM system. Preparation: sent agenda, pre-work (current pain points), booked room, prepared materials. Action: 1) Icebreaker. 2) Set ground rules. 3) Brainstormed requirements (sticky notes). 4) Grouped by themes. 5) Prioritized (dot voting). 6) Detailed discussion of top items. 7) Captured in template. 8) Reviewed parking lot items. Result: 45 requirements gathered, prioritized, stakeholder buy-in, consensus on MVP scope. Follow-up: distributed notes, confirmed agreement." },
+                            { q: "How do you ensure requirements accuracy?", a: "Validation techniques: review sessions with stakeholders, prototypes for visual confirmation, test scenarios to verify testability. Cross-check with: SMEs, users, existing documentation. Peer reviews with other BAs. Clear, unambiguous language (avoid shall/should confusion). Quantify where possible. Traceability to business objectives. Formal sign-off process. Iterate based on feedback. Active listening during elicitation. Ask clarifying questions, confirm understanding." },
+                            { q: "Tell me about improving a business process", a: "STAR: Situation - manual invoice processing took 5 days, errors. Task - streamline and reduce time. Action: 1) Mapped AS-IS process with team. 2) Identified bottlenecks (manual data entry, approvals). 3) Proposed TO-BE with automation (OCR for data entry, automated routing). 4) Cost-benefit analysis showed 60% time reduction. 5) Got stakeholder buy-in. 6) Collaborated with IT on implementation. Result: invoice processing reduced to 2 days, 80% fewer errors, $100K annual savings, better supplier relationships." },
+                            { q: "How do you communicate with technical and non-technical teams?", a: "Technical teams: use precise terminology, focus on specs, constraints, edge cases, data flows. Participate in technical discussions. Non-technical/business: avoid jargon, use analogies, focus on business value, outcomes, visualizations (charts, mockups). Tailor: detail level, format (presentations vs documents), examples. Bridge gap: translate business needs to technical requirements, explain technical constraints to business. Active listening, check understanding, adjust based on audience feedback. Documentation for both audiences." }
+                        ]
+                    },
+                    digital_marketing: {
+                        title: "Digital Marketing Manager",
+                        color: "#e74c3c",
+                        technical: [
+                            { q: "How do you measure ROI on digital marketing campaigns?", a: "Formula: (Revenue - Marketing Cost) / Marketing Cost × 100%. Track: revenue attributed to campaign, CAC (Customer Acquisition Cost), CLV (Customer Lifetime Value), conversion rate by channel. Attribution models: last-click, first-click, linear, time-decay, position-based, data-driven. Tools: Google Analytics (UTM parameters, goals, e-commerce tracking), Facebook Pixel, marketing automation platforms (HubSpot, Marketo). ROAS (Return on Ad Spend) for paid campaigns. Cohort analysis for retention impact." },
+                            { q: "Explain the difference between SEO and SEM", a: "SEO (Search Engine Optimization): organic rankings through on-page (content, keywords, meta tags, site structure), off-page (backlinks, domain authority), technical (speed, mobile, schema markup). Long-term (3-6 months), sustainable, credibility, no per-click cost. SEM (Search Engine Marketing): paid search ads (Google Ads, Bing Ads). Immediate visibility, precise targeting, pay-per-click, expensive at scale. Use both: SEM for quick wins, SEO for long-term. Keyword research overlaps." },
+                            { q: "What is conversion rate optimization (CRO)?", a: "Systematic process to increase % of visitors taking desired action. Steps: 1) Analyze data (Google Analytics - where users drop off). 2) Identify hypotheses. 3) Prioritize (PIE: Potential, Importance, Ease). 4) Create variations. 5) A/B test (statistical significance). 6) Implement winner. Tools: Optimizely, VWO, Google Optimize, Hotjar (heatmaps), Crazy Egg. Test: headlines, CTAs, colors, layouts, copy, forms, images. Micro-conversions too (email signups). Continuous iteration." },
+                            { q: "How do you use Google Analytics?", a: "Setup: tracking code, goals (destination, duration, pages/session, event), e-commerce tracking, UTM parameters for campaigns. Reports: Audience (demographics, devices), Acquisition (channels, source/medium), Behavior (top pages, flow, site speed), Conversions (funnel visualization, multi-channel). Segments for deep analysis. Custom dashboards. Annotations for campaign dates. Integration with Google Ads. GA4 (event-based, cross-platform). Analyze bounce rate, session duration, conversion paths." },
+                            { q: "Explain email marketing best practices", a: "Strategy: segmentation (demographics, behavior, lifecycle stage), personalization (name, recommendations), automation (welcome series, abandoned cart, re-engagement). Design: mobile-responsive, clear CTA, scannable, images with alt text. Content: valuable (not just promotional), compelling subject lines (avoid spam words), preview text matters. Testing: A/B test subject lines, send time, content. Metrics: open rate (15-25% avg), click rate (2-5%), conversion rate, unsubscribe rate. Deliverability: clean list, double opt-in, SPF/DKIM, avoid spam traps. Tools: Mailchimp, Klaviyo, SendGrid." },
+                            { q: "What is marketing automation?", a: "Software to automate repetitive marketing tasks. Capabilities: email workflows (drip campaigns), lead scoring, lead nurturing, behavioral triggers, segmentation, analytics. Platforms: HubSpot, Marketo, Pardot, ActiveCampaign. Workflows: welcome series (new subscriber), abandoned cart (e-commerce), lead nurturing (B2B), re-engagement (inactive users). Benefits: scalability, personalization at scale, better lead management, time savings. Requires: strategy, content library, data quality. Integration with CRM." },
+                            { q: "How do you create a content strategy?", a: "Steps: 1) Audit existing content. 2) Define goals (awareness, leads, engagement). 3) Audience research (personas, pain points, buyer journey). 4) Topic ideation (keyword research, competitor gaps, customer questions). 5) Content types (blog, video, infographic, podcast, case studies). 6) Editorial calendar. 7) Distribution plan (channels, frequency). 8) Promotion strategy (social, email, paid). 9) Measure success (traffic, engagement, conversions). 10) Iterate. Align with SEO. Quality over quantity. Repurpose content across channels." },
+                            { q: "Explain social media algorithms and organic reach", a: "Algorithms prioritize: engagement (likes, comments, shares, saves), recency, relationships (frequent interactions), content type (video > images > text). Organic reach declining (Facebook ~5%, Instagram ~10%). Factors: post engagement rate, relevance score, watch time (video), hashtag performance. Strategies to boost: post when audience active, encourage engagement (questions, polls), use video, stories, reels, user-generated content, community management (reply to comments), avoid clickbait. Paid promotion often necessary for significant reach." },
+                            { q: "What is attribution modeling?", a: "Method to assign credit for conversions across touchpoints. Models: 1) Last-click (100% to last touchpoint, simple but misleading). 2) First-click (ignores nurturing). 3) Linear (equal credit, ignores influence). 4) Time-decay (more recent gets more credit). 5) Position-based/U-shaped (40% first, 40% last, 20% middle). 6) Data-driven (machine learning, best but complex). Use case dependent. Multi-touch attribution for longer buyer journeys. Tools: Google Analytics, attribution platforms. Helps optimize: budget allocation, channel strategy." },
+                            { q: "How do you perform competitor analysis?", a: "Analyze: 1) Products/services offered. 2) Pricing strategy. 3) Market positioning. 4) Unique value props. 5) Target audience. 6) Marketing channels (organic, paid, social). 7) Content strategy. 8) SEO keywords they rank for. 9) Backlink profile. 10) Social media presence. Tools: SEMrush, Ahrefs, SimilarWeb, SpyFu, Social listening. SWOT analysis. Identify gaps and opportunities. Track over time. Differentiate your brand. Not to copy but to understand market landscape and find white space." },
+                            { q: "What is your experience with paid advertising (PPC)?", a: "Platforms: Google Ads (Search, Display, Shopping, YouTube), Facebook/Instagram Ads, LinkedIn Ads. Strategy: keyword research, audience targeting (demographics, interests, lookalikes, remarketing). Ad creation: compelling copy, strong CTA, relevant landing page (QS score). Bidding: manual vs automated, CPC vs CPM vs CPA. Campaign structure: campaigns > ad groups > ads. Optimization: negative keywords, ad extensions, bid adjustments (device, location, time), Quality Score improvement. Analytics: CTR, CPC, conversion rate, ROAS. A/B testing creatives and audiences." },
+                            { q: "How do you approach influencer marketing?", a: "Strategy: 1) Define goals (awareness, engagement, conversions). 2) Identify relevant influencers (niche alignment, authentic audience, engagement rate > follower count). 3) Vet (fake followers check, past partnerships). 4) Outreach. 5) Negotiate (payment, creative freedom, usage rights, exclusivity). 6) Brief clearly. 7) Content approval process. 8) Track performance (reach, engagement, referral traffic, sales with UTM/codes). Types: mega (1M+), macro (100K-1M), micro (10K-100K - often best ROI), nano (<10K). Platforms: Instagram, YouTube, TikTok. Authenticity crucial." },
+                            { q: "What is marketing funnel and how do you optimize it?", a: "TOFU (Top of Funnel - Awareness): blog content, social media, SEO, PR. MOFU (Middle - Consideration): case studies, webinars, email nurture, retargeting. BOFU (Bottom - Conversion): demos, trials, consultations, discounts. Metrics by stage: TOFU (traffic, reach, brand searches), MOFU (engagement, email opens, downloads), BOFU (conversion rate, sales). Optimize: identify leaky stages, A/B test, improve content, CTAs, reduce friction. Align content to buyer's journey. Marketing automation for nurture." },
+                            { q: "How do you use data visualization in marketing?", a: "Make data accessible to stakeholders. Tools: Google Data Studio, Tableau, Power BI. Visualizations: line charts (trends), bar charts (comparisons), pie charts (composition, use sparingly), funnel charts (conversion), cohort tables (retention). Dashboards: real-time campaign performance, monthly reports, executive summaries. Best practices: choose right chart type, clear labels, highlight key insights, consistent colors, avoid clutter. Tell story with data. Provide context (goals, benchmarks, prior period). Interactive for exploration." },
+                            { q: "What is customer journey mapping in digital marketing?", a: "Visual representation of customer experience across touchpoints. Stages: Awareness → Consideration → Purchase → Retention → Advocacy. For each stage map: customer goals, touchpoints (website, social, email, ads), actions taken, pain points, emotions, opportunities. Identify: moments of truth, gaps, friction points. Inform: content strategy, channel optimization, personalization. Based on: data (analytics), research (interviews, surveys), personas. Update regularly. Cross-functional effort (marketing, sales, product, support). Guides omnichannel strategy." }
+                        ],
+                        behavioral: [
+                            { q: "Describe a successful campaign you managed", a: "STAR: Situation - Product launch in competitive market. Task - Generate 1000 leads, increase brand awareness. Action: Multi-channel campaign - 1) SEO-optimized landing page. 2) Google Ads (Search + Display remarketing). 3) Facebook/Instagram ads with video. 4) Email to existing list. 5) Influencer partnerships (3 micro-influencers). 6) Content: blog series, webinar. Budget: $50K over 3 months. Result - 1,500 leads (50% over goal), CAC $33 (target was $50), 2M impressions, 15% conversion rate on landing page, campaign ROI 400%. Lessons: video outperformed static, micro-influencers drove quality traffic." },
+                            { q: "How do you handle underperforming campaigns?", a: "Analyze quickly: dive into metrics (CTR low? Conversion low?), segment data (device, location, audience), check tracking. Diagnose: creative fatigue? Wrong audience? Poor landing page? Budget too low? Intense competition? Actions: pause worst performers, A/B test new creatives/copy, adjust targeting, improve landing page (load speed, CTA), increase budget if ROAS positive but low volume. Set thresholds for pausing. Be data-driven but give tests time (statistical significance). Learn from failures. Document for future. Sometimes best decision is to pivot or kill campaign." },
+                            { q: "How do you stay updated with marketing trends?", a: "Follow industry leaders on Twitter/LinkedIn (Neil Patel, Rand Fishkin, Ann Handley). Subscribe to: newsletters (Marketing Brew, The Hustle), blogs (Moz, Search Engine Land, HubSpot, Content Marketing Institute). Listen to podcasts (Marketing School, Online Marketing Made Easy). Attend: conferences (Content Marketing World, MozCon), webinars. Online courses (Google Digital Garage, HubSpot Academy). Experiment: test new platforms early (TikTok, Clubhouse). Communities: r/marketing, marketing Slack groups. Agency/vendor updates. Continuous learning essential in fast-changing field." },
+                            { q: "Tell me about managing a marketing budget", a: "STAR: Annual budget $500K. Task - Allocate across channels for best ROI. Action: 1) Analyzed previous year performance by channel. 2) Set quarterly goals. 3) Allocated based on: 70% proven channels (SEO, paid search), 20% growing channels (social ads), 10% experimental (influencer, podcasts). 4) Monthly reviews and reallocation based on performance. 5) Tracked: spend vs budget, ROAS by channel, overall CAC. 6) Reserved 15% contingency for opportunities. Result - Stayed within budget, achieved 120% of lead goals, identified new efficient channel (LinkedIn Ads), improved overall ROAS from 3:1 to 4.5:1. Lesson: flexibility + data-driven decisions." },
+                            { q: "How do you collaborate with sales team?", a: "Regular sync meetings (weekly/bi-weekly), shared goals (pipeline, revenue), define MQL criteria together (lead scoring), closed-loop reporting (what happens to marketing leads?). Provide: content for sales (case studies, one-pagers, battle cards), lead intelligence (behavior, engagement). Get feedback: lead quality, objections heard, competitive intel. SLA (Service Level Agreement): marketing provides X MQLs, sales follows up within Y hours. Enable sales: training on campaigns, demo videos. Tools: shared CRM, Slack channel. Celebrate wins together. Alignment crucial for revenue growth." }
+                        ]
+                    },
+                    sales: {
+                        title: "Sales Representative",
+                        color: "#27ae60",
+                        technical: [
+                            { q: "What is your sales process from lead to close?", a: "1) Prospecting (referrals, LinkedIn, events, cold outreach). 2) Qualification (BANT: Budget, Authority, Need, Timeline OR MEDDIC: Metrics, Economic Buyer, Decision Criteria, Decision Process, Identify Pain, Champion). 3) Discovery (understand pain points, current solution, desired outcomes). 4) Solution Presentation (tailored demo/pitch). 5) Handle Objections. 6) Proposal/Quote. 7) Negotiation. 8) Close. 9) Handoff to CS. 10) Ask for referrals. Document in CRM. Adapt based on: B2B vs B2C, deal size, sales cycle length." },
+                            { q: "How do you qualify leads?", a: "BANT Framework: Budget (can they afford it?), Authority (decision maker?), Need (do they have pain we solve?), Timeline (when buying?). MEDDIC (complex sales): Metrics (quantifiable impact), Economic Buyer (budget authority), Decision Criteria (evaluation factors), Decision Process (steps, stakeholders), Identify Pain (compelling event), Champion (internal advocate). Ask open-ended questions. Disqualify gracefully if poor fit. Focus time on qualified opportunities. Score leads: A (hot), B (warm), C (cold)." },
+                            { q: "Explain consultative selling", a: "Customer-centric approach. Focus on understanding vs pitching. Steps: 1) Build rapport and trust. 2) Ask diagnostic questions (current state, challenges, goals, tried solutions). 3) Active listening (take notes, paraphrase). 4) Educate (insights, best practices). 5) Prescribe tailored solution. 6) Quantify value (ROI, time saved). 7) Collaborative problem-solving. Position as trusted advisor, not vendor. Long-term relationship focus. Contrast with transactional selling. Suits: complex products, B2B, high-value deals. Requires: business acumen, listening skills." },
+                            { q: "What is your approach to handling objections?", a: "Common objections: Price ('too expensive'), Timing ('not now'), Authority ('need to check with boss'), Compe tition ('using competitor'), Trust ('not convinced'). Process: 1) Listen fully without interrupting. 2) Empathize ('I understand'). 3) Clarify (ask questions to uncover real concern). 4) Address specifically with value. 5) Confirm resolved. Techniques: Feel-Felt-Found ('I understand how you feel, others felt same, but they found...'), Reframe (price → ROI), Social proof (case study), Trial close. Don't be defensive. Sometimes objection is buy signal." },
+                            { q: "How do you use CRM systems?", a: "CRM (Salesforce, HubSpot, Pipedrive): manage customer lifecycle. Activities: 1) Log all interactions (calls, emails, meetings). 2) Track deal stage and probability. 3) Set reminders for follow-ups. 4) Document notes. 5) Update contact info. 6) Link to marketing campaigns. 7) Forecast pipeline. 8) Run reports (conversion rates, deal velocity, win/loss). Benefits: no leads fall through cracks, sales intelligence, team collaboration, management visibility. Data hygiene important. Mobile access for field sales. Integration with email, calendar." },
+                            { q: "What is the difference between B2B and B2C sales?", a: "B2B: Longer sales cycle (weeks to months+), multiple decision makers, rational (ROI-focused), relationship-driven, higher deal values, solution/consultative selling, proposals/contracts, account management. B2C: Shorter cycle (minutes to days), individual buyer, emotional + rational, transaction-focused, lower values (typically), volume-driven, simpler process, marketing-led. Skills overlap but B2B requires: business acumen, patience, relationship building, complex negotiations. B2C: persuasion, efficiency, emotional connection." },
+                            { q: "How do you build rapport with clients?", a: "Techniques: 1) Research (LinkedIn, company website, news). 2) Find common ground (interests, background). 3) Active listening (genuinely interested). 4) Open-ended questions. 5) Mirror body language/communication style. 6) Remember personal details (kids, hobbies). 7) Be authentic and personable. 8) Provide value early (insights, introductions). 9) Follow through on commitments. 10) Stay in touch (not just when selling). Send: relevant articles, birthday wishes, congrats on promotions. Rapport → trust → sales. People buy from those they like and trust." },
+                            { q: "What is your closing technique?", a: "Closing Techniques:1) Assumptive Close ('When would you like to start?'). 2) Alternative Close ('Plan A or B?'). 3) Summary Close (recap value, ask for business). 4) Urgency Close (deadline, limited spots). 5) Trial Close throughout (gauge interest). 6) Direct Ask ('Are you ready to move forward?'). ABCs timing: after building value, handling objections, confirming fit. Watch for buying signals (positive body language, detail questions, timeline talk). Ask for sale confidently. Silence after asking. If 'no', understand why, keep relationship warm." },
+                            { q: "How do you manage your sales pipeline?", a: "Pipeline Stages: Lead → Qualified → Meeting Scheduled → Proposal → Negotiation → Closed Won/Lost. Management: 1) Regular pipeline reviews (weekly). 2) Update deal stages promptly. 3) Assign probability % by stage. 4) Identify stalled deals (action plan or disqualify). 5) Balance: prospecting (fill top), closing (bottom). 6) Forecast accurately (weighted pipeline). 7) Track metrics: conversion rates by stage, average deal size, sales cycle length. Healthy pipeline = 3x quota. Avoid: pipeline stuffing, not advancing deals." },
+                            { q: "Explain upselling and cross-selling", a: "Upselling: upgrade to higher-tier product/service (more features, capacity). Example: Basic plan → Premium plan. Cross-selling: sell complementary products. Example: Software + Training + Support. When: after initial value delivered, identify new needs through account reviews, usage analysis, QBRs. Don't oversell (damages trust). Focus on customer success first. Calculate: expansion revenue, NRR (Net Revenue Retention). Often easier than new customer acquisition. Account management's role. Timing: renewal, feature releases, business growth." },
+                            { q: "What is SPIN selling?", a: "Questioning framework by Neil Rackham. Situation Questions: understand context (current process, tools). Problem Questions: uncover pain points (challenges, costs, inefficiencies). Implication Questions: amplify pain (impact on business, risks of inaction, cascading effects). Need-Payoff Questions: buyer states value (how would solving this help?). Flow: S → P → I → N. Buyer talks 70%, seller 30%. Especially powerful for complex B2B sales. Helps buyer self-discover need. More effective than feature dumping." },
+                            { q: "How do you handle competitive situations?", a: "Research competitors (strengths, weaknesses, positioning). Differentiate: unique value props, superior features, better service, ROI. Never badmouth competitors (unprofessional). Acknowledge their strengths, pivot to yours. Use comparison matrix (objective). Leverage: customer testimonials, case studies, analyst reports. Position weaknesses as different approach. Build relationships (harder to displace). Create urgency. If losing on price, sell value/ROI. Battle cards for common competitors. Win/loss analysis to improve. Focus on customer needs, not competitor features." },
+                            { q: "What sales methodologies are you familiar with?", a: "SPIN Selling (questions), Challenger Sale (teach, tailor, take control), Sandler (pain, budget upfront, equal business relationship), MEDDIC (qualification), Solution Selling (diagnose before prescribe), SNAP Selling (simple, invaluable, aligned, priorities - buyer-focused), Inbound Selling (marketing qualified leads, help don't sell). Apply based on: sales environment, product complexity, buyer journey. Hybrid approaches common. Core principles: understand buyer, provide value, solve problems, build relationships. Methodology provides framework, adapt to situation." },
+                            { q: "How do you use social selling?", a: "LinkedIn Sales Navigator: find prospects, track accounts, warm introductions. Activities: 1) Optimize profile (professional, clear value prop). 2) Share valuable content (not just promotional). 3) Engage with prospect posts (comment, like). 4) Personalized connection requests (mention commonality). 5) Nurture connections (congratulate milestones, share articles). 6) InMail for outreach (short, value-first). 7) Join groups, participate. Build authority and relationships before selling. SSI (Social Selling Index) score. Complement don't replace traditional prospecting. Multi-touchpoint approach." },
+                            { q: "What is your approach to negotiations?", a: "Preparation: know BATNA (Best Alternative To Negotiated Agreement), walk-away point, ideal outcome, areas of flexibility. Discovery: understand their priorities, constraints, decision criteria. Strategy: find win-win, create value (not just divide pie), trade concessions (if you, then I), anchor high, never negotiate against yourself. Tactics: silence (they fill), flinch (show surprise at offer), Good Cop/Bad Cop awareness, nibble for extras. Document in writing. Maintain relationship (future business). Practice: role-play. Confidence crucial. Sometimes no deal is right answer." }
+                        ],
+                        behavioral: [
+                            { q: "Tell me about your biggest sale", a: "STAR: Situation - Enterprise deal, $500K ARR, 18-month sales cycle. Task - Close deal against 2 major competitors. Action: 1) Built relationships across buying committee (IT, Finance, End Users, C-suite). 2) Conducted thorough discovery (20+ hours). 3) Customized demos for each stakeholder. 4) Developed champion in IT Director. 5) Brought in technical resources for proof of concept. 6) Executive Business Review with CFO (showed 3-year ROI). 7) Addressed security concerns promptly. 8) Negotiated contract terms. Result - Won deal (beat competitors), 3-year contract, upsell opportunities identified. Celebrated with team. Lesson: patience, relationship building, executive access critical for enterprise." },
+                            { q: "How do you handle rejection?", a: "Mindset: rejection normal in sales (hear 'no' more than 'yes'), not personal, learning opportunity. Process: 1) Ask why (feedback for improvement). 2) Determine if timing/fit issue (revisit later?). 3) Ask for referral. 4) Document in CRM. 5) Move on quickly (don't dwell). 6) Review for patterns (same objection repeatedly? address). Resilience: stay positive, focus on activity metrics (within control), celebrate small wins, peer support. Techniques: reframe as redirection to better opportunities, quota means more 'nos' needed. Persistence: many sales happen after multiple touches. Growth mindset." },
+                            { q: "Describe a difficult customer you won over", a: "STAR: Situation - Prospect burned by previous vendor, skeptical, price-focused. Task - Build trust and close deal. Action: 1) Listened to their bad experience without defending industry. 2) Acknowledged concerns as valid. 3) Focused on their business outcomes, not features. 4) Offered extended trial (reduce risk). 5) Provided multiple customer references facing similar challenges. 6) Over-delivered on demo (brought solutions engineer). 7) Transparent about limitations. 8) Flexible on payment terms. 9) Personal touch (remembered details from conversations). Result - Won deal after 3 months, became champion who referred 2 new customers. Lesson: trust earned through actions, empathy and honesty." },
+                            { q: "How do you stay motivated?", a: "Intrinsic: competitive nature, love of challenge, helping customers succeed, being top performer. Extrinsic: commission/bonuses, recognition (President's Club), career advancement. Practices: 1) Clear goals (daily, weekly, monthly, quarterly). 2) Track metrics (see progress). 3) Celebrate wins (big and small). 4) Visualize success. 5) Healthy routine (exercise, sleep). 6) Positive environment (motivational content, peer network). 7) Learn continuously (improve skills). 8) Remember 'why' (family, lifestyle goals). During slumps: focus on activity (calls, emails - within control), talk to successful peers, remember past wins. Motivation fluctuates, discipline consistent." },
+                            { q: "Tell me about exceeding quota", a: "STAR: Situation - Q4 2025, 120% annual quota, $600K target. Task - Hit President's Club (top 10%). Action: 1) Started strong (front-loaded pipeline). 2) Daily prospecting (2 hours non-negotiable). 3) Prioritized high-value deals. 4) Accelerated Q1 deals into Q4 (year-end budget urgency). 5) Closed 3 major accounts. 6) Upsold2 existing customers. 7) Worked weekends last month. 8) Collaborated with marketing on campaigns. 9) Stayed organized (CRM discipline). Result - Finished at 142% quota ($850K), #3 nationally, President's Club trip, $150K commission, promoted to Senior AE. Keys: consistency, pipeline health, helping customers (not pushy), work ethic. Used bonus for down payment on home." }
+                        ]
+                    },
+                    hr_manager: {
+                        title: "HR Manager",
+                        color: "#16a085",
+                        technical: [
+                            { q: "Describe the full recruitment lifecycle", a: "1) Workforce Planning: identify hiring needs, create job descriptions, get budget approval. 2) Sourcing: post on job boards (LinkedIn, Indeed), employee referrals, campus recruitment, agencies, social media. 3) Screening: resume review, phone screens, ATS filtering. 4) Interviewing: coordinate schedules, conduct/facilitate interviews (behavioral, technical, panel), assess culture fit. 5) Assessment: skills tests, background checks, reference checks. 6) Offer: salary negotiation, benefits explanation, offer letter. 7) Onboarding: I-9, orientation, training, 90-day check-ins. Metrics: time-to-fill, cost-per-hire, quality-of-hire, offer acceptance rate." },
+                            { q: "What sourcing strategies do you use?", a: "Passive Candidates: LinkedIn Recruiter (Boolean search), industry events, professional associations. Active: job boards (Indeed, Glassdoor), company careers page (SEO optimized). Employee Referrals: incentive program (quality candidates, cultural fit). University Relations: campus recruiting, internship programs (pipeline). Social Media: targeted posts, employer branding. Agencies/Headhunters: specialized or executive roles. Diversity: HBCU partnerships, diversity job boards, ERG involvement. Source mix depends on role. Track source effectiveness (quality, cost, retention). Build talent communities (talent pipelining)." },
+                            { q: "Explain behavioral interviewing", a: "Based on premise: past behavior predicts future performance. STAR format questions: 'Tell me about a time when...' Situation, Task, Action, Result. Examples: 'Tell me about a time you handled conflict,' 'Describe a failed project.' Advantages: objective, reduces bias, probes specific examples vs hypotheticals. Preparation: create questions tied to job competencies (leadership, problem-solving, teamwork). Use scorecard (rate each competency). Listen for: specifics (not 'we' but 'I'), actual actions, measurable results. Follow-up probes. Train hiring managers. Combine with job-specific questions." },
+                            { q: "How do you manage performance reviews?", a: "System: annual reviews with quarterly check-ins (continuous feedback). Process: 1) Goal Setting: SMART goals aligned with company objectives (beginning of year). 2) Ongoing Feedback: managers document achievements/issues. 3) Self-Assessment: employee completes. 4) Manager Review: ratings on competencies and goals. 5) Calibration: leadership reviews to ensure fairness/consistency. 6) Review Meeting: two-way conversation, development planning. 7) Documentation: store in HRIS. Components: ratings scale (1-5), competency assessment, goal achievement, promotion/raise recommendations. Address: recency bias, halo effect. Trend: more frequent feedback, drop annual scores." },
+                            { q: "What is your approach to compensation and benefits design?", a: "Compensation: 1) Market Analysis: salary surveys (Radford, Mercer, Glassdoor), benchmark by role/location/industry. 2) Pay Philosophy: market position (25th, 50th, 75th percentile). 3) Salary Bands: ranges with midpoint, minimums, maximums. 4) Equity: internal (equal pay for equal work) and external (competitive). Pay mix: base, bonus, equity. Benefits: core (health insurance, 401k, PTO) + perks (wellness, learning stipend, WFH flexibility). Total Rewards: communicate total package. Compliance: FLSA (exempt/non-exempt), equal pay laws. Budget constraints. Employee surveys (what they value). Review benchmarks annually." },
+                            { q: "How do you improve employee engagement?", a: "Measurement: Annual surveys (eNPS - Employee Net Promoter Score), pulse surveys, exit interviews, stay interviews. Drivers: meaningful work, career development, manager relationship, recognition, work-life balance, compensation fairness, company culture. Initiatives: 1) Career Development: training programs, mentorship, clear paths. 2) Recognition: peer-to-peer programs (Bonusly), manager shoutouts, service awards. 3) Communication: town halls, transparency, leadership visibility. 4) Flexibility: remote/hybrid, flexible hours. 5) DEI: inclusion initiatives, ERGs. 6) Wellness: mental health resources, gym stipends. 7) Fun: social events, team building. Manager training (engagement starts with direct manager). Act on survey feedback." },
+                            { q: "What employment laws must HR ensure compliance with?", a: "Federal: 1) Title VII (Civil Rights Act - discrimination based on race, religion, sex, national origin). 2) ADA (Americans with Disabilities Act - reasonable accommodations). 3) ADEA (Age Discrimination - 40+). 4) FMLA (Family Medical Leave - 12 weeks unpaid). 5) FLSA (Fair Labor Standards Act - minimum wage, overtime, classification). 6) COBRA (health insurance continuation). 7) USERRA (military leave). 8) EEOC (Equal Employment). State/Local: paid sick leave, minimum wage, ban-the-box, salary history bans, marijuana. Practices: I-9 verification, posting requirements, record retention, anti-harassment training, reasonable accommodations, proper terminations. Work with employment attorney. Regular audits." },
+                            { q: "What HRIS systems have you used?", a: "HRIS (Human Resource Information Systems): Workday, SAP SuccessFactors, Oracle HCM, BambooHR, ADP, UltiPro, Namely. Functions: 1) Core HR: employee database, org charts, documents. 2) Recruiting: ATS (applicant tracking). 3) Onboarding: electronic I-9, e-signatures. 4) Payroll integration. 5) Benefits administration: enrollment, carrier feeds. 6) Time & Attendance: PTO tracking. 7) Performance Management: reviews, goals. 8) Learning Management. 9) Reporting/Analytics. Selection criteria: company size, budget, integrations, user experience. Implementation: data migration, configuration, training, testing. Data accuracy critical. Leverage for: efficiency, compliance, analytics." },
+                            { q: "Explain succession planning", a: "Identifying/developing internal talent for key positions. Process: 1) Identify Critical Roles: leadership, specialized expertise, business impact. 2) Identify Successors: high performers, high potential, readiness (ready now, 1-2 years, 3-5 years). 3) Assess Gaps: skills, experience needed. 4) Development Plans: stretch assignments, mentoring, training, job rotation. 5) Review Annually: talent reviews with leadership (9-box grid: performance x potential). 6) Bench Strength: multiple successors per role. Benefits: reduces regrettable attrition, smooth transitions, retention of HiPos, promotes from within culture. Emergency: immediate backfill plan (acting assignments). Track in HRIS. Keep confidential from successors (creates pressure)." },
+                            { q: "How do you design an onboarding program?", a: "Pre-boarding: offer acceptance → start date (welcome email, send swag, complete I-9/paperwork electronically). Day 1: orientation (intro to company, values, policies, benefits enrollment, workspace setup, IT access). Week 1: meet team, buddy/mentor assignment, initial training, manager 1:1 (expectations, goals). Month 1: deep dive on role, product/services training, cross-functional intros. 90 Days: check-in meetings (30-60-90 day), feedback sessions, goal setting. Components: checklist, training plan, cultural immersion. Measure: time-to-productivity, 90-day retention, new hire surveys. Benefits: faster ramp, higher retention, better engagement. Virtual onboarding: ship equipment early, virtual coffee chats, frequent check-ins." },
+                            { q: "What is your approach to conflict resolution?", a: "Types: interpersonal (employee vs employee), employee-manager, team dynamics. Process: 1) Early Intervention (address before escalates). 2) Listen to All Parties separately (understand perspectives, document). 3) Identify Root Cause (miscommunication, personality, workload, values). 4) Facilitate Conversation (mediation, ground rules, focus on behaviors not personalities). 5) Collaborative Problem-Solving (common ground, solutions). 6) Agreement/Action Plan (documented, follow-up). 7) Monitor. Techniques: active listening, empathy, neutrality, reframing. Training: managers on conflict management, communication. When to escalate: harassment, discrimination, violence threats. HR role: coach, mediator, investigator. Document thoroughly (protect company, fairness)." },
+                            { q: "How do you build a diversity and inclusion program?", a: "Components: 1) Leadership Commitment: C-suite sponsorship, goals. 2) Data: demographics audit (representation gaps), climate surveys. 3) Recruitment: diverse sourcing, blind resume reviews, diverse interview panels, inclusive job descriptions. 4) Retention/Advancement: mentorship/sponsorship for underrepresented groups, inclusive leadership training, ERGs (Employee Resource Groups), promotion equity audits. 5) Culture: anti-bias training (all employees), inclusive policies (parental leave, pronouns, religious accommodations), diverse holidays recognized. 6) Accountability: DEI metrics in executive goals, transparency reports. 7) Employee Voice: DEI council, listening sessions. Measure: representation (hiring, promotion, leadership), belonging scores, pay equity. Intersectionality awareness. Ongoing journey, not checkbox." },
+                            { q: "What retention strategies do you implement?", a: "Drivers of Turnover: poor management, lack of development, compensation below market, no work-life balance, feeling undervalued. Strategies: 1) Competitive Compensation: market adjustments, retention bonuses for key roles. 2) Career Development: training budgets, internal mobility, clear paths, tuition reimbursement. 3) Manager Development: train managers (engagement driver). 4) Recognition: formal and informal. 5) Flexibility: remote/hybrid, flex hours. 6) Stay Interviews: understand what keeps employees (before they leave). 7) Onboarding: strong start increases retention. 8) Culture: inclusive, values-aligned. 9) Workload Management: prevent burnout. Track: voluntary turnover rate, regrettable vs non-regrettable, new hire turnover (90 days), exit interview trends. Cost: 50-200% salary to replace." },
+                            { q: "What HR metrics do you track?", a: "Talent Acquisition: time-to-fill, cost-per-hire, source of hire, offer acceptance rate, quality of hire (90-day performance rating). Retention: turnover rate (overall, voluntary, regrettable), average tenure, retention rate (by cohort). Engagement: eNPS, engagement survey score, participation rate, Glassdoor rating. Performance: % achieving goals, distribution of ratings, promotion rate. Diversity: representation by level/function, hiring diversity, pay equity. Learning: training hours per employee, completion rates. Productivity: revenue or output per FTE. Compliance: time to close complaints, audit findings. Absenteeism: unplanned absence rate. Use: dashboards (Tableau, Power BI), HRIS reporting, workforce planning. Metrics → insights → action." },
+                            { q: "How do you manage organizational change?", a: "Change Types: restructuring, mergers, new systems, culture shifts, leadership changes. Change Management: 1) Prepare: stakeholder analysis, change impact, communication plan. 2) Communicate: why (business case), what, when, how, FAQ. Use multiple channels. Leader talking points. 3) Engage Leaders: equip managers to cascade, address concerns. 4) Training: new skills needed. 5) Address Resistance: listen to concerns, involve skeptics, early wins. 6) Support: change champions, feedback channels, HR support. 7) Reinforce: celebrate progress, recognize adoption, embed in culture. Models: Kotter's 8-Step, ADKAR (Awareness, Desire, Knowledge, Ability, Reinforcement). HR role: project team, communications, training, employee pulse. Measure: adoption rates, employee sentiment. Transparent, frequent communication key." }
+                        ],
+                        behavioral: [
+                            { q: "Tell me about a difficult termination you handled", a: "STAR: Situation - Underperforming manager, 2-year tenure, well-liked but missing goals 3 consecutive quarters despite PIP. Task - Terminate while minimizing legal risk and team disruption. Action: 1) Documented performance issues thoroughly (emails, PIP notes, missed metrics). 2) Consulted employment attorney. 3) Prepared severance package (4 weeks, health extension). 4) Coordinated with manager's boss for termination meeting. 5) Termination conversation: respectful, factual, brief, allowed to ask questions, walked through next steps. 6) IT access removed simultaneously. 7) Communicated to team carefully (respected privacy, emphasized continued support). Result - Clean termination, no legal action, exit was professional. Team understood decision was fair. Lesson: documentation essential, dignity in process, communication balance." },
+                            { q: "How have you built company culture?", a: "Situation - Startup scaling from 50 → 200 employees, culture diluting. Task - Preserve culture while growing. Action: 1) Values Workshop with founders/employees (identified 5 core values). 2) Hiring: added culture interview, values in job descriptions, trained interviewers on assessing fit. 3) Onboarding: culture component (storytelling, values scenarios). 4) Recognition: monthly values awards, Slack channel for peer shoutouts. 5) Rituals: all-hands (monthly), team offsites (quarterly), volunteer day. 6) Feedback: pulse surveys on culture. 7) Leadership Modeling: coached executives on embodying values. Result - eNPS increased from 32 to 68, Glassdoor 4.6/5, retention improved 15%, 'culture' top reason for joining. Lesson: culture intentional, everyone's responsibility, values must be lived." },
+                            { q: "Describe an HR initiative you implemented", a: "STAR: Situation - Employee turnover 25% (industry: 15%), exit interviews cited 'no career growth.' Task - Implement career development program to reduce turnover. Action: 1) Analyzed data (turnover by tenure, role, manager). 2) Benchmarked best practices. 3) Proposed initiative: leadership development program, internal mobility posting (apply for internal roles), manager training on career conversations, learning stipend ($1000/year). 4) Got executive buy-in and budget. 5) Launched: communications campaign, manager toolkit, tracked participation. 6) Measured: promotions, internal fills, turnover. Result - Year 1: turnover dropped to 18%, internal mobility up 40%, engagement score on 'development opportunities' +22 points, 85% used learning stipend. ROI positive (retention savings > program cost). Promoted to Senior HR Manager. Lesson: data-driven, manager enablement, measure impact." },
+                            { q: "Tell me about handling a confidential situation", a: "Situation - Employee reported sexual harassment by senior director (powerful, high performer). Task - Investigate thoroughly, fairly, confidentially while protecting complainant. Action: 1) Met with complainant (detailed notes, empathy, explained process, interim protections). 2) Consulted employment attorney. 3) Conducted investigation: interviewed accused (right to respond), witnesses, reviewed communications. 4) Found policy violation (substantiated). 5) Recommended termination to CEO (despite director's results). 6) Terminated director with legal present. 7) Communicated limited info to team (privacy). 8) Follow-up with complainant (outcome, gratitude for coming forward, resources). Result - Director terminated, complainant felt supported and safe, no legal action, demonstrated company values. Lesson: take all complaints seriously, thorough investigation, protect complainant from retaliation, fair to accused, courage to recommend tough decisions." },
+                            { q: "How do you mediate conflicts between employees?", a: "STAR: Situation - Two team members (both high performers) in open conflict (disagreements in meetings, not collaborating, tension affecting team). Task - Resolve conflict. Action: 1) Met with each separately to understand their perspective (active listening, no judgment). 2) Identified root cause: miscommunication on project ownership, different work styles (one detail-oriented, one big-picture). 3) Set ground rules for mediation. 4) Facilitated joint conversation: each shared impact, found common ground (both care about quality), brainstormed solutions. 5) Agreement: clarify roles, weekly syncs, escalation path to manager. 6) Documented. 7) Follow-up after 2 weeks. Result - Conflict resolved, collaboration improved, project delivered successfully, both thanked me. Team morale recovered. Lesson: early intervention, seek to understand, facilitate don't solve, ownership from employees." }
+                        ]
+                    },
+                    financial_analyst: {
+                        title: "Financial Analyst",
+                        color: "#3498db",
+                        technical: [
+                            { q: "How do you build a financial model?", a: "Three-statement model (Income Statement, Balance Sheet, Cash Flow). Include assumptions, historical data, projections, sensitivity analysis. Use Excel with proper formatting, error checks, documentation." },
+                            { q: "Explain the difference between NPV and IRR", a: "NPV (Net Present Value): difference between present value of cash inflows and outflows. Positive NPV = good investment. IRR (Internal Rate of Return): discount rate making NPV zero. Compare to cost of capital." },
+                            { q: "What is discounted cash flow (DCF) analysis?", a: "Valuation method calculating present value of expected future cash flows. Steps: forecast cash flows, determine discount rate (WACC), calculate present value, sum to get enterprise value." }
+                        ],
+                        behavioral: [
+                            { q: "Describe a complex financial analysis you performed", a: "Explain business problem, data sources, analytical methods, assumptions, findings, recommendations made, business impact. Show analytical thinking." }
+                        ]
+                    },
+                    accountant: {
+                        title: "Accountant",
+                        color: "#2c3e50",
+                        technical: [
+                            { q: "Explain the difference between accrual and cash accounting", a: "Accrual: recognize revenue when earned, expenses when incurred (regardless of payment). Cash: recognize only when money changes hands. Accrual provides better financial picture, required by GAAP." },
+                            { q: "What is the accounting equation?", a: "Assets = Liabilities + Equity. Foundation of double-entry bookkeeping. Every transaction affects at least two accounts to keep equation balanced." },
+                            { q: "How do you handle month-end closing?", a: "Reconcile accounts, post adjusting entries (accruals, deferrals, depreciation), review GL, prepare financial statements, variance analysis, documentation, communicate with stakeholders." }
+                        ],
+                        behavioral: [
+                            { q: "How do you ensure accuracy in your work?", a: "Double-check calculations, reconcile accounts regularly, use checklists, peer reviews, automated error checks, attention to detail, organized workflow." }
+                        ]
+                    }
+                };
+
+                function toggleAnswer(id) {
+                    const answerDiv = document.getElementById(id);
+                    const button = answerDiv.previousElementSibling.querySelector('.toggle-btn');
+                    
+                    if (answerDiv.style.display === 'none' || answerDiv.style.display === '') {
+                        answerDiv.style.display = 'block';
+                        button.innerHTML = '🔼 Hide Answer';
+                    } else {
+                        answerDiv.style.display = 'none';
+                        button.innerHTML = '🔽 Show Answer';
+                    }
+                }
+
+                function showInterviewQuestions(roleKey) {
+                    const container = document.getElementById('questionsContainer');
+                    const content = document.getElementById('questionsContent');
+                    const emptyState = document.getElementById('emptyState');
+
+                    if (!roleKey || !interviewQuestions[roleKey]) {
+                        container.style.display = 'none';
+                        emptyState.style.display = 'block';
+                        return;
+                    }
+
+                    const role = interviewQuestions[roleKey];
+                    emptyState.style.display = 'none';
+                    container.style.display = 'block';
+
+                    content.innerHTML = `
+                        <div style="border-left: 4px solid ${role.color}; padding-left: 1.5rem; margin-bottom: 2rem;">
+                            <h2 style="color: ${role.color}; font-size: 1.8em; margin-bottom: 0.5rem;">${role.title}</h2>
+                            <p style="color: #7f8c8d; font-size: 1em;">Prepare for your interview with these commonly asked questions and answers</p>
+                        </div>
+
+                        <div style="margin-bottom: 2.5rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.2rem;">
+                                <span style="font-size: 1.5em;">💻</span>
+                                <h3 style="color: #2c3e50; font-size: 1.4em; margin: 0;">Technical Questions</h3>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                ${role.technical.map((item, idx) => `
+                                    <div style="background: linear-gradient(135deg, ${role.color}15, ${role.color}08); padding: 1.2rem 1.5rem; border-radius: 10px; border-left: 3px solid ${role.color}; transition: all 0.3s;">
+                                        <div style="display: flex; gap: 1rem; align-items: start; margin-bottom: 0.8rem;">
+                                            <span style="background: ${role.color}; color: white; min-width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9em;">${idx + 1}</span>
+                                            <div style="flex: 1;">
+                                                <p style="color: #2c3e50; margin: 0 0 0.8rem 0; font-size: 1.05em; line-height: 1.6; font-weight: 600;">${item.q}</p>
+                                                <button class="toggle-btn" onclick="toggleAnswer('tech_${roleKey}_${idx}')" style="background: ${role.color}; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.9em; font-weight: 600; transition: all 0.3s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">🔽 Show Answer</button>
+                                            </div>
+                                        </div>
+                                        <div id="tech_${roleKey}_${idx}" style="display: none; margin-left: 46px; padding: 1rem; background: white; border-radius: 8px; margin-top: 0.8rem; border-left: 2px solid ${role.color};">
+                                            <p style="color: #34495e; margin: 0; font-size: 1em; line-height: 1.7;"><strong style="color: ${role.color};">Answer:</strong> ${item.a}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.2rem;">
+                                <span style="font-size: 1.5em;">🎯</span>
+                                <h3 style="color: #2c3e50; font-size: 1.4em; margin: 0;">Behavioral Questions</h3>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                ${role.behavioral.map((item, idx) => `
+                                    <div style="background: linear-gradient(135deg, #95a5a615, #95a5a608); padding: 1.2rem 1.5rem; border-radius: 10px; border-left: 3px solid #95a5a6; transition: all 0.3s;">
+                                        <div style="display: flex; gap: 1rem; align-items: start; margin-bottom: 0.8rem;">
+                                            <span style="background: #95a5a6; color: white; min-width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9em;">${idx + 1}</span>
+                                            <div style="flex: 1;">
+                                                <p style="color: #2c3e50; margin: 0 0 0.8rem 0; font-size: 1.05em; line-height: 1.6; font-weight: 600;">${item.q}</p>
+                                                <button class="toggle-btn" onclick="toggleAnswer('behav_${roleKey}_${idx}')" style="background: #95a5a6; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.9em; font-weight: 600; transition: all 0.3s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">🔽 Show Answer</button>
+                                            </div>
+                                        </div>
+                                        <div id="behav_${roleKey}_${idx}" style="display: none; margin-left: 46px; padding: 1rem; background: white; border-radius: 8px; margin-top: 0.8rem; border-left: 2px solid #95a5a6;">
+                                            <p style="color: #34495e; margin: 0; font-size: 1em; line-height: 1.7;"><strong style="color: #95a5a6;">Answer:</strong> ${item.a}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 2.5rem; padding: 1.5rem; background: linear-gradient(135deg, #667eea15, #764ba215); border-radius: 12px; border-left: 4px solid #667eea;">
+                            <p style="color: #2c3e50; font-size: 1.05em; margin: 0; line-height: 1.6;">
+                                💡 <strong>Pro Tip:</strong> Practice answering these questions out loud and prepare specific examples from your experience using the STAR method (Situation, Task, Action, Result).
+                            </p>
+                        </div>
+                    `;
+
+                    // Smooth scroll to questions
+                    container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                function filterJobRoles() {
+                    const searchInput = document.getElementById('jobRoleSearch').value.toLowerCase();
+                    const select = document.getElementById('jobRoleSelect');
+                    const options = select.options;
+
+                    for (let i = 1; i < options.length; i++) {
+                        const text = options[i].text.toLowerCase();
+                        if (text.includes(searchInput)) {
+                            options[i].style.display = 'block';
+                        } else {
+                            options[i].style.display = 'none';
+                        }
+                    }
+                }
+            </script>
+        </main>
+
+        <footer>
+            <p>© 2026 AI Resume Screening System | Built with Python, Flask, spaCy & scikit-learn</p>
+        </footer>
+    </div>
+    
+    <!-- PWA Installation Script -->
+    <script src="{{ url_for('static', filename='install-pwa.js') }}"></script>
+</body>
+</html>

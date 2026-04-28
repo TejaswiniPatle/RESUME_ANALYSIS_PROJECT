@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Experience Route</title>
+</head>
+<body>
+    <h1>Test Experience Route</h1>
+    <form action="/experience" method="POST">
+        <input type="hidden" name="experience_type" value="fresher">
+        <button type="submit">Submit Fresher</button>
+    </form>
+    
+    <form action="/experience" method="POST" style="margin-top: 20px;">
+        <input type="hidden" name="experience_type" value="experienced">
+        <input type="number" name="years" value="3">
+        <button type="submit">Submit Experienced (3 years)</button>
+    </form>
+</body>
+</html>

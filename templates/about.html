@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - AI Resume Screening System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <span class="logo">🤖</span>
+                <div>
+                    <h1>AI Resume Screening & Job Matching System</h1>
+                    <p class="subtitle">Machine Learning-Powered Career Intelligence Platform</p>
+                </div>
+            </div>
+            <div class="badges">
+                <span class="badge primary">🐍 Python + Flask</span>
+                <span class="badge success">🧠 NLP & ML</span>
+                <span class="badge">📊 500+ Skills</span>
+                <span class="badge">💼 36+ Job Roles</span>
+                <span class="badge">🎯 Smart Matching</span>
+            </div>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('main.index') }}">🏠 Home</a></li>
+                <li><a href="{{ url_for('main.about') }}">ℹ️ About</a></li>
+                <li><a href="/analytics">📊 Analytics</a></li>
+                <li><a href="/ats-checker">✅ ATS Checker</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <div class="section-header">
+                <h2>📚 About This Project</h2>
+            </div>
+
+            <div class="info-card">
+                <h3>🎯 Project Overview</h3>
+                <p style="font-size: 1.1em; line-height: 1.8; color: #555;">
+                    The <strong>AI Resume Screening & Job Matching System</strong> is an intelligent platform that leverages 
+                    Machine Learning and Natural Language Processing to analyze resumes, extract skills, and provide 
+                    personalized job recommendations. Built with modern technologies, this system helps job seekers 
+                    identify the best career opportunities and understand their skill gaps.
+                </p>
+            </div>
+
+            <div class="section-header">
+                <h2>✨ Key Features</h2>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="icon">🧠</div>
+                    <h3>NLP-Based Skill Extraction</h3>
+                    <p>Advanced Natural Language Processing using spaCy to automatically detect and extract professional skills from resume text with high accuracy.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon">🎯</div>
+                    <h3>Smart Job Matching</h3>
+                    <p>Machine Learning algorithms (TF-IDF & Cosine Similarity) to match candidate skills with job requirements and calculate compatibility scores.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon">📊</div>
+                    <h3>Skill Gap Analysis</h3>
+                    <p>Identify missing skills and get actionable insights on which competencies to develop for better career opportunities.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon">🌍</div>
+                    <h3>Multi-Industry Support</h3>
+                    <p>Support for 500+ skills across 13+ industries including IT, Healthcare, Finance, Marketing, Engineering, and more.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon">💼</div>
+                    <h3>Comprehensive Job Database</h3>
+                    <p>36+ curated job postings across multiple industries with detailed requirements, salaries, and location information.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon">📈</div>
+                    <h3>Career Insights</h3>
+                    <p>Get personalized recommendations on which skills are most in-demand and how to improve your job match rate.</p>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>🛠️ Technology Stack</h2>
+            </div>
+
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <strong>🐍 Python 3.13</strong>
+                    <p>Core programming language</p>
+                </div>
+
+                <div class="tech-item">
+                    <strong>🌐 Flask 3.1</strong>
+                    <p>Web framework for backend</p>
+                </div>
+
+                <div class="tech-item">
+                    <strong>🧠 spaCy 3.8</strong>
+                    <p>NLP library for text processing</p>
+                </div>
+
+                <div class="tech-item">
+                    <strong>📊 scikit-learn 1.8</strong>
+                    <p>Machine Learning algorithms</p>
+                </div>
+
+                <div class="tech-item">
+                    <strong>📄 PyPDF2 3.0</strong>
+                    <p>PDF text extraction</p>
+                </div>
+
+                <div class="tech-item">
+                    <strong>🎨 HTML5 & CSS3</strong>
+                    <p>Modern frontend design</p>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>🔬 How It Works</h2>
+            </div>
+
+            <div class="info-card">
+                <h3>📋 System Workflow</h3>
+                <div style="margin-top: 1.5rem;">
+                    <div style="display: flex; align-items: start; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid #3498db;">
+                        <div style="font-size: 2em; min-width: 40px;">1️⃣</div>
+                        <div>
+                            <h4 style="color: #2c3e50; margin-bottom: 0.5rem;">Resume Upload</h4>
+                            <p style="color: #7f8c8d;">User uploads a PDF resume through the web interface.</p>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: start; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid #27ae60;">
+                        <div style="font-size: 2em; min-width: 40px;">2️⃣</div>
+                        <div>
+                            <h4 style="color: #2c3e50; margin-bottom: 0.5rem;">Text Extraction</h4>
+                            <p style="color: #7f8c8d;">PyPDF2 extracts raw text content from the PDF file.</p>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: start; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid #9b59b6;">
+                        <div style="font-size: 2em; min-width: 40px;">3️⃣</div>
+                        <div>
+                            <h4 style="color: #2c3e50; margin-bottom: 0.5rem;">NLP Processing</h4>
+                            <p style="color: #7f8c8d;">spaCy analyzes the text and extracts skills using keyword matching and entity recognition.</p>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: start; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid #e74c3c;">
+                        <div style="font-size: 2em; min-width: 40px;">4️⃣</div>
+                        <div>
+                            <h4 style="color: #2c3e50; margin-bottom: 0.5rem;">Skill Categorization</h4>
+                            <p style="color: #7f8c8d;">Extracted skills are categorized into 13 professional domains (IT, Healthcare, Finance, etc.).</p>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: start; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid #f39c12;">
+                        <div style="font-size: 2em; min-width: 40px;">5️⃣</div>
+                        <div>
+                            <h4 style="color: #2c3e50; margin-bottom: 0.5rem;">Job Matching</h4>
+                            <p style="color: #7f8c8d;">TF-IDF vectorization and Cosine Similarity calculate match scores between candidate skills and job requirements.</p>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: start; gap: 1rem; padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid #16a085;">
+                        <div style="font-size: 2em; min-width: 40px;">6️⃣</div>
+                        <div>
+                            <h4 style="color: #2c3e50; margin-bottom: 0.5rem;">Results & Insights</h4>
+                            <p style="color: #7f8c8d;">Display top job matches, skill gaps, and personalized career development recommendations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>📊 Project Statistics</h2>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">500+</div>
+                    <div class="stat-label">Professional Skills</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-number">36+</div>
+                    <div class="stat-label">Job Postings</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-number">13</div>
+                    <div class="stat-label">Industry Categories</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-number">95%+</div>
+                    <div class="stat-label">Skill Detection Accuracy</div>
+                </div>
+            </div>
+
+            <div class="info-card" style="margin-top: 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+                <h3 style="color: white;">🚀 Ready to Get Started?</h3>
+                <p style="color: rgba(255, 255, 255, 0.9); margin: 1rem 0;">
+                    Upload your resume now and discover your perfect job matches with AI-powered analysis!
+                </p>
+                <a href="{{ url_for('main.index') }}" style="display: inline-block; background: white; color: #667eea; padding: 12px 30px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-top: 1rem; transition: all 0.3s;">
+                    📄 Upload Resume Now →
+                </a>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2026 AI Resume Screening System | Built with Python, Flask, spaCy & scikit-learn</p>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AI Resume Screener</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <nav>
+                <div class="logo">
+                    <h2>🤖 AI Resume Screener</h2>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="{{ url_for('main.dashboard') }}" class="active">Dashboard</a></li>
+                    <li><a href="{{ url_for('interview.start') }}">🎤 Mock Interview</a></li>
+                    <li><a href="{{ url_for('list_jobs') }}">Browse Jobs</a></li>
+                    <li><a href="{{ url_for('main.about') }}">About</a></li>
+                    <li><a href="{{ url_for('logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="dashboard-page">
+            <div class="dashboard-header">
+                <h1>Welcome, {{ current_user.full_name or current_user.username }}! 👋</h1>
+                <a href="{{ url_for('resume.upload') }}" class="btn-primary">
+                    <span>📄 Upload New Resume</span>
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📄</div>
+                    <div class="stat-info">
+                        <h3>{{ stats.total_resumes }}</h3>
+                        <p>Resumes Uploaded</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💼</div>
+                    <div class="stat-info">
+                        <h3>{{ stats.total_applications }}</h3>
+                        <p>Applications Sent</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-info">
+                        <h3>{{ "%.1f"|format(stats.avg_score) }}</h3>
+                        <p>Average Resume Score</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mock Interview Feature -->
+            <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-bottom: 30px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h2 style="color: white; margin-bottom: 10px;">🎤 New! AI Mock Interview</h2>
+                        <p style="opacity: 0.9; margin-bottom: 15px;">Practice with AI-generated questions based on your skills. Get instant feedback and improve your interview performance!</p>
+                        <a href="{{ url_for('interview.start') }}" style="display: inline-block; background: white; color: #667eea; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-right: 10px;">Start Interview</a>
+                        <a href="{{ url_for('interview.history') }}" style="display: inline-block; background: rgba(255,255,255,0.2); color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: 600;">View History</a>
+                    </div>
+                    <div style="font-size: 4em; opacity: 0.3;">🎯</div>
+                </div>
+            </div>
+
+            <!-- Resumes Section -->
+            <div class="card">
+                <h2>📋 Your Resumes</h2>
+                
+                {% if resumes %}
+                    <div class="resume-list">
+                        {% for resume in resumes %}
+                            <div class="resume-item">
+                                <div class="resume-info">
+                                    <h3>{{ resume.filename }}</h3>
+                                    <p>Uploaded: {{ resume.uploaded_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                                    <p>Skills Found: {{ resume.skills|length if resume.skills else 0 }}</p>
+                                </div>
+                                <div class="resume-score">
+                                    <div class="score-circle-small" style="--score: {{ resume.overall_score or 0 }}">
+                                        <span>{{ "%.0f"|format(resume.overall_score or 0) }}%</span>
+                                    </div>
+                                </div>
+                                <div class="resume-actions">
+                                    <a href="{{ url_for('view_resume', resume_id=resume.id) }}" class="btn-secondary">View Analysis</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="no-data">No resumes uploaded yet. <a href="{{ url_for('resume.upload') }}">Upload your first resume!</a></p>
+                {% endif %}
+            </div>
+
+            <!-- Recent Applications -->
+            <div class="card">
+                <h2>💼 Recent Applications</h2>
+                
+                {% if applications %}
+                    <div class="application-list">
+                        {% for app in applications %}
+                            <div class="application-item">
+                                <div class="application-info">
+                                    <h3>{{ app.job.title }}</h3>
+                                    <p>{{ app.job.company }} • {{ app.job.location }}</p>
+                                    <p>Applied: {{ app.applied_at.strftime('%B %d, %Y') }}</p>
+                                </div>
+                                <div class="application-status">
+                                    <span class="status-badge status-{{ app.status.lower() }}">{{ app.status }}</span>
+                                    <span class="match-badge">{{ "%.0f"|format(app.match_score or 0) }}% Match</span>
+                                </div>
+                                <div class="application-actions">
+                                    <a href="{{ url_for('view_application', application_id=app.id) }}" class="btn-secondary">View Details</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="no-data">No applications yet. <a href="{{ url_for('list_jobs') }}">Browse jobs and apply!</a></p>
+                {% endif %}
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2026 AI Resume Screening System | Built with Python, Flask & Machine Learning</p>
+        </footer>
+    </div>
+</body>
+</html>

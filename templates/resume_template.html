@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Customized Resume Template</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .section-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .section-card h3 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .priority-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        .required { background: #e74c3c; color: white; }
+        .recommended { background: #f39c12; color: white; }
+        .optional { background: #95a5a6; color: white; }
+        .skill-tag {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 15px;
+            margin: 0.3rem;
+            font-size: 0.9em;
+        }
+        .template-box {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 1.2rem;
+            border-radius: 6px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            margin: 1rem 0;
+        }
+        .action-verb {
+            background: #27ae60;
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 12px;
+            margin: 0.2rem;
+            display: inline-block;
+            font-size: 0.9em;
+        }
+        .print-btn {
+            background: #3498db;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 0.5rem;
+        }
+        @media print {
+            nav, .print-btn, header { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <span class="logo">✨</span>
+                <div>
+                    <h1>Your Customized Resume Template</h1>
+                    <p class="subtitle">AI-generated resume guide based on your target job</p>
+                </div>
+            </div>
+        </header>
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('main.index') }}">🏠 Home</a></li>
+                <li><a href="{{ url_for('main.resume_builder') }}">📝 Resume Builder</a></li>
+                <li><a href="{{ url_for('main.about') }}">ℹ️ About</a></li>
+            </ul>
+        </nav>
+        <main>
+            <div style="max-width: 1200px; margin: 2rem auto;">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <button onclick="window.print()" class="print-btn">🖨️ Print Template</button>
+                    <button onclick="copyToClipboard()" class="print-btn" style="background: #27ae60;">📋 Copy All</button>
+                    <a href="{{ url_for('main.resume_builder') }}" class="print-btn" style="background: #95a5a6; text-decoration: none; display: inline-block;">🔄 New Template</a>
+                </div>
+
+                <!-- Analysis Overview -->
+                <div class="section-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <h3 style="color: white; border-bottom: 3px solid white;">🎯 Job Analysis</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                        <div>
+                            <div style="font-size: 0.9em; opacity: 0.9;">Job Category</div>
+                            <div style="font-size: 1.3em; font-weight: bold;">{{ template.analysis.category.title() }}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.9em; opacity: 0.9;">Experience Level</div>
+                            <div style="font-size: 1.3em; font-weight: bold;">{{ template.analysis.experience_level.title() }}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.9em; opacity: 0.9;">Skills Required</div>
+                            <div style="font-size: 1.3em; font-weight: bold;">{{ template.analysis.required_skills|length }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Professional Summary Template -->
+                <div class="section-card">
+                    <h3>📄 Professional Summary Template</h3>
+                    <p style="color: #7f8c8d; margin-bottom: 1rem;">Use this template to write a compelling professional summary</p>
+                    <div class="template-box">{{ template.summary_template }}</div>
+                    <p style="color: #e74c3c; margin-top: 0.5rem; font-size: 0.95em;">💡 Replace [bracketed items] with your actual details</p>
+                </div>
+
+                <!-- Recommended Sections -->
+                <div class="section-card">
+                    <h3>📑 Recommended Resume Sections</h3>
+                    {% for section in template.recommended_sections %}
+                    <div style="background: #f8f9fa; padding: 1rem; margin: 0.8rem 0; border-radius: 6px; border-left: 4px solid {% if section.priority == 'required' %}#e74c3c{% elif section.priority == 'recommended' %}#f39c12{% else %}#95a5a6{% endif %};">
+                        <h4 style="color: #2c3e50; margin-bottom: 0.5rem;">
+                            {{ section.name }}
+                            <span class="priority-badge {{ section.priority }}">{{ section.priority.upper() }}</span>
+                        </h4>
+                        <p style="color: #555;">{{ section.description }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Skills to Highlight -->
+                <div class="section-card">
+                    <h3>🔧 Skills to Highlight</h3>
+                    <p style="color: #7f8c8d; margin-bottom: 1rem;">These skills were detected in the job description - include them in your resume:</p>
+                    <div>
+                        {% for skill in template.skills_to_highlight %}
+                        <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    {% if template.skills_section %}
+                    <div style="margin-top: 1.5rem;">
+                        <h4 style="color: #2c3e50;">💡 How to organize your skills section:</h4>
+                        <p style="color: #555;">{{ template.skills_section.tip }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Action Verbs -->
+                <div class="section-card">
+                    <h3>💪 Suggested Action Verbs</h3>
+                    <p style="color: #7f8c8d; margin-bottom: 1rem;">Start your bullet points with these powerful action verbs:</p>
+                    <div>
+                        {% for verb in template.suggested_action_verbs %}
+                        <span class="action-verb">{{ verb }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Experience Template -->
+                <div class="section-card">
+                    <h3>💼 Work Experience Template</h3>
+                    <p style="color: #7f8c8d; margin-bottom: 1rem;">Format your work experience using this template:</p>
+                    <div class="template-box">{{ template.experience_template }}</div>
+                    
+                    <h4 style="color: #2c3e50; margin-top: 1.5rem; margin-bottom: 0.8rem;">✍️ Experience Writing Tips:</h4>
+                    <ul style="color: #555; line-height: 2;">
+                        {% for tip in template.experience_tips %}
+                        <li>{{ tip }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Projects Tips -->
+                {% if template.projects_tips %}
+                <div class="section-card">
+                    <h3>🚀 Projects Section Tips</h3>
+                    <ul style="color: #555; line-height: 2;">
+                        {% for tip in template.projects_tips %}
+                        <li>{{ tip }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Key Responsibilities from Job -->
+                {% if template.analysis.responsibilities %}
+                <div class="section-card">
+                    <h3>📋 Key Responsibilities (From Job Description)</h3>
+                    <p style="color: #7f8c8d; margin-bottom: 1rem;">Tailor your experience to match these responsibilities:</p>
+                    <ul style="color: #555; line-height: 2;">
+                        {% for resp in template.analysis.responsibilities %}
+                        <li>{{ resp }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Keywords to Include -->
+                <div class="section-card">
+                    <h3>🔑 ATS Keywords to Include</h3>
+                    <p style="color: #7f8c8d; margin-bottom: 1rem;">Include these keywords throughout your resume to pass ATS systems:</p>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 6px;">
+                        <p style="color: #555; line-height: 1.8;">
+                            {{ template.keywords_to_include|join(', ') }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Final Tips -->
+                <div class="section-card" style="background: #eafaf1; border-left: 4px solid #27ae60;">
+                    <h3 style="color: #229954;">🌟 Final Tips for Success</h3>
+                    <ul style="color: #229954; line-height: 2;">
+                        <li><strong>Tailor Your Resume:</strong> Customize this template with your actual experience and achievements</li>
+                        <li><strong>Quantify Results:</strong> Include numbers, percentages, and metrics wherever possible</li>
+                        <li><strong>Match Keywords:</strong> Use the exact keywords from the job description</li>
+                        <li><strong>Keep it Concise:</strong> Aim for 1-2 pages maximum</li>
+                        <li><strong>Proofread:</strong> Check for spelling and grammar errors</li>
+                        <li><strong>Test ATS Score:</strong> Use our ATS Checker to verify your resume scores well</li>
+                    </ul>
+                </div>
+
+                <div style="text-align: center; margin: 2rem 0;">
+                    <a href="{{ url_for('main.index') }}" class="upload-btn" style="display: inline-block; text-decoration: none;">
+                        📊 Check Your Resume ATS Score
+                    </a>
+                    <a href="{{ url_for('main.resume_builder') }}" class="upload-btn" style="display: inline-block; text-decoration: none; background: #95a5a6;">
+                        🔄 Generate Another Template
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function copyToClipboard() {
+            const content = document.querySelector('main').innerText;
+            navigator.clipboard.writeText(content).then(() => {
+                alert('✅ Template copied to clipboard!');
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Your Resume - Enter Your Details</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .form-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-section h3 {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .add-btn {
+            background: #27ae60;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+        .add-btn:hover {
+            background: #229954;
+        }
+        .remove-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-left: 0.5rem;
+        }
+        .dynamic-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            border-left: 3px solid #667eea;
+        }
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+        .step {
+            padding: 0.5rem 1.5rem;
+            background: #e0e0e0;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .step.active {
+            background: #667eea;
+            color: white;
+        }
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <span class="logo">✍️</span>
+                <div>
+                    <h1>Create Your Professional Resume</h1>
+                    <p class="subtitle">Enter your details to generate a personalized, industry-standard resume</p>
+                </div>
+            </div>
+        </header>
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('main.index') }}">🏠 Home</a></li>
+                <li><a href="{{ url_for('main.resume_builder') }}">📝 Resume Builder</a></li>
+                <li><a href="{{ url_for('main.about') }}">ℹ️ About</a></li>
+                {% if current_user.is_authenticated %}
+                <li><a href="{{ url_for('main.dashboard') }}">📊 Dashboard</a></li>
+                <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+                {% else %}
+                <li><a href="{{ url_for('auth.login') }}">🔐 Login</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        <main>
+            <div style="max-width: 1000px; margin: 2rem auto;">
+                
+                <div class="step-indicator">
+                    <div class="step active">Step 1: Your Details</div>
+                    <div class="step">Step 2: Generate Resume</div>
+                </div>
+
+                <form action="{{ url_for('generate_personalized_resume') }}" method="POST">
+                    <!-- Hidden field for job description -->
+                    <input type="hidden" name="job_description" value="{{ job_description }}">
+                    
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <h3>👤 Personal Information</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="full_name">Full Name *</label>
+                                <input type="text" id="full_name" name="full_name" required placeholder="John Doe">
+                            </div>
+                            <div class="form-group">
+                                <label for="job_title">Desired Job Title *</label>
+                                <input type="text" id="job_title" name="job_title" required placeholder="Software Engineer">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="email">Email *</label>
+                                <input type="email" id="email" name="email" required placeholder="john.doe@email.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone *</label>
+                                <input type="tel" id="phone" name="phone" required placeholder="+1 (555) 123-4567">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="location">Location *</label>
+                                <input type="text" id="location" name="location" required placeholder="New York, NY">
+                            </div>
+                            <div class="form-group">
+                                <label for="linkedin">LinkedIn (Optional)</label>
+                                <input type="text" id="linkedin" name="linkedin" placeholder="linkedin.com/in/johndoe">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="github">GitHub/Portfolio (Optional)</label>
+                                <input type="text" id="github" name="github" placeholder="github.com/johndoe">
+                            </div>
+                            <div class="form-group">
+                                <label for="experience_level">Experience Level *</label>
+                                <select id="experience_level" name="experience_level" required>
+                                    <option value="entry">Entry Level (0-2 years)</option>
+                                    <option value="mid" selected>Mid Level (3-5 years)</option>
+                                    <option value="senior">Senior Level (6+ years)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Professional Summary -->
+                    <div class="form-section">
+                        <h3>📝 Professional Summary</h3>
+                        <div class="form-group">
+                            <label for="summary">Brief Summary (2-3 sentences about your expertise) *</label>
+                            <textarea id="summary" name="summary" rows="4" required placeholder="Experienced software engineer with 5 years of expertise in full-stack development..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Skills -->
+                    <div class="form-section">
+                        <h3>🔧 Skills</h3>
+                        <div class="form-group">
+                            <label for="skills">Your Skills (comma-separated) *</label>
+                            <textarea id="skills" name="skills" rows="3" required placeholder="Python, JavaScript, React, Node.js, SQL, AWS, Docker, Agile"></textarea>
+                            <small style="color: #7f8c8d;">Tip: Include skills from the job description you're targeting</small>
+                        </div>
+                    </div>
+
+                    <!-- Work Experience -->
+                    <div class="form-section">
+                        <h3>💼 Work Experience</h3>
+                        <div id="experience-container">
+                            <div class="dynamic-item experience-item">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Job Title *</label>
+                                        <input type="text" name="exp_title[]" required placeholder="Senior Software Engineer">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Company Name *</label>
+                                        <input type="text" name="exp_company[]" required placeholder="Tech Corp Inc.">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Location</label>
+                                        <input type="text" name="exp_location[]" placeholder="San Francisco, CA">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Duration *</label>
+                                        <input type="text" name="exp_duration[]" required placeholder="Jan 2020 - Present">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Key Achievements (one per line) *</label>
+                                    <textarea name="exp_achievements[]" rows="4" required placeholder="Developed scalable web application serving 100K+ users&#10;Reduced system latency by 40% through optimization&#10;Led team of 5 engineers in agile environment"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="add-btn" onclick="addExperience()">+ Add Another Job</button>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="form-section">
+                        <h3>🎓 Education</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="degree">Degree *</label>
+                                <input type="text" id="degree" name="degree" required placeholder="Bachelor of Science in Computer Science">
+                            </div>
+                            <div class="form-group">
+                                <label for="university">University/College *</label>
+                                <input type="text" id="university" name="university" required placeholder="Stanford University">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="edu_location">Location</label>
+                                <input type="text" id="edu_location" name="edu_location" placeholder="Stanford, CA">
+                            </div>
+                            <div class="form-group">
+                                <label for="graduation_year">Graduation Year *</label>
+                                <input type="text" id="graduation_year" name="graduation_year" required placeholder="2020">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="gpa">GPA (Optional)</label>
+                                <input type="text" id="gpa" name="gpa" placeholder="3.8/4.0">
+                            </div>
+                            <div class="form-group">
+                                <label for="honors">Honors (Optional)</label>
+                                <input type="text" id="honors" name="honors" placeholder="Magna Cum Laude">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Projects (Optional) -->
+                    <div class="form-section">
+                        <h3>🚀 Projects (Optional)</h3>
+                        <div id="project-container">
+                            <div class="dynamic-item project-item">
+                                <div class="form-group">
+                                    <label>Project Name</label>
+                                    <input type="text" name="project_name[]" placeholder="E-Commerce Platform">
+                                </div>
+                                <div class="form-group">
+                                    <label>Technologies Used</label>
+                                    <input type="text" name="project_tech[]" placeholder="React, Node.js, MongoDB, AWS">
+                                </div>
+                                <div class="form-group">
+                                    <label>Description & Impact</label>
+                                    <textarea name="project_desc[]" rows="3" placeholder="Built scalable e-commerce platform handling 50K daily transactions&#10;Implemented secure payment gateway with 99.9% uptime"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="add-btn" onclick="addProject()">+ Add Another Project</button>
+                    </div>
+
+                    <!-- Certifications (Optional) -->
+                    <div class="form-section">
+                        <h3>🏆 Certifications (Optional)</h3>
+                        <div class="form-group">
+                            <label for="certifications">Certifications (one per line)</label>
+                            <textarea id="certifications" name="certifications" rows="3" placeholder="AWS Certified Solutions Architect - 2023&#10;Google Cloud Professional - 2022"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div style="text-align: center; margin: 2rem 0;">
+                        <button type="submit" class="upload-btn" style="padding: 1.2rem 3rem; font-size: 1.1em; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; cursor: pointer; border-radius: 8px;">
+                            ✨ Generate My Professional Resume
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let experienceCount = 1;
+        let projectCount = 1;
+
+        function addExperience() {
+            experienceCount++;
+            const container = document.getElementById('experience-container');
+            const newExp = document.createElement('div');
+            newExp.className = 'dynamic-item experience-item';
+            newExp.innerHTML = `
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Job Title *</label>
+                        <input type="text" name="exp_title[]" required placeholder="Software Engineer">
+                    </div>
+                    <div class="form-group">
+                        <label>Company Name *</label>
+                        <input type="text" name="exp_company[]" required placeholder="Company Name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" name="exp_location[]" placeholder="City, State">
+                    </div>
+                    <div class="form-group">
+                        <label>Duration *</label>
+                        <input type="text" name="exp_duration[]" required placeholder="Jan 2018 - Dec 2020">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Key Achievements (one per line) *</label>
+                    <textarea name="exp_achievements[]" rows="4" required placeholder="List your achievements and impact"></textarea>
+                </div>
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">Remove</button>
+            `;
+            container.appendChild(newExp);
+        }
+
+        function addProject() {
+            projectCount++;
+            const container = document.getElementById('project-container');
+            const newProject = document.createElement('div');
+            newProject.className = 'dynamic-item project-item';
+            newProject.innerHTML = `
+                <div class="form-group">
+                    <label>Project Name</label>
+                    <input type="text" name="project_name[]" placeholder="Project Name">
+                </div>
+                <div class="form-group">
+                    <label>Technologies Used</label>
+                    <input type="text" name="project_tech[]" placeholder="Technologies">
+                </div>
+                <div class="form-group">
+                    <label>Description & Impact</label>
+                    <textarea name="project_desc[]" rows="3" placeholder="Describe your project and its impact"></textarea>
+                </div>
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">Remove</button>
+            `;
+            container.appendChild(newProject);
+        }
+    </script>
+</body>
+</html>

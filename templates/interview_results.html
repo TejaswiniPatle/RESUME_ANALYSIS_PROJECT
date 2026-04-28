@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .score-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .score-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .score-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .score-label {
+            color: #7f8c8d;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+        }
+        
+        .score-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .score-suffix {
+            font-size: 0.6em;
+            color: #95a5a6;
+        }
+        
+        .results-section {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .question-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .question-number {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        
+        .question-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+        
+        .question-text {
+            color: #2c3e50;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .answer-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .answer-text {
+            color: #34495e;
+            line-height: 1.6;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .feedback {
+            background: #e8f5e9;
+            border-left: 3px solid #4caf50;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        .feedback-title {
+            color: #2e7d32;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .feedback-text {
+            color: #1b5e20;
+            line-height: 1.5;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 18px 40px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 50px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .grade {
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+        
+        .grade-a { background: #4caf50; color: white; }
+        .grade-b { background: #8bc34a; color: white; }
+        .grade-c { background: #ffc107; color: white; }
+        .grade-d { background: #ff9800; color: white; }
+        .grade-f { background: #f44336; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Interview Complete!</h1>
+            <p style="font-size: 1.2em; opacity: 0.9;">Here are your results</p>
+        </div>
+        
+        <div class="score-cards">
+            <div class="score-card">
+                <div class="score-icon">🎯</div>
+                <div class="score-label">Overall Score</div>
+                <div class="score-value">{{ results.overall_score }}<span class="score-suffix">/100</span></div>
+                {% if results.overall_score >= 80 %}
+                <div class="grade grade-a">Grade: A</div>
+                {% elif results.overall_score >= 70 %}
+                <div class="grade grade-b">Grade: B</div>
+                {% elif results.overall_score >= 60 %}
+                <div class="grade grade-c">Grade: C</div>
+                {% elif results.overall_score >= 50 %}
+                <div class="grade grade-d">Grade: D</div>
+                {% else %}
+                <div class="grade grade-f">Grade: F</div>
+                {% endif %}
+            </div>
+            
+            {% if results.technical_score > 0 %}
+            <div class="score-card">
+                <div class="score-icon">💻</div>
+                <div class="score-label">Technical</div>
+                <div class="score-value">{{ results.technical_score }}<span class="score-suffix">/100</span></div>
+            </div>
+            {% endif %}
+            
+            {% if results.hr_score > 0 %}
+            <div class="score-card">
+                <div class="score-icon">👔</div>
+                <div class="score-label">HR</div>
+                <div class="score-value">{{ results.hr_score }}<span class="score-suffix">/100</span></div>
+            </div>
+            {% endif %}
+            
+            {% if results.behavioral_score > 0 %}
+            <div class="score-card">
+                <div class="score-icon">🗣️</div>
+                <div class="score-label">Behavioral</div>
+                <div class="score-value">{{ results.behavioral_score }}<span class="score-suffix">/100</span></div>
+            </div>
+            {% endif %}
+            
+            <div class="score-card">
+                <div class="score-icon">📊</div>
+                <div class="score-label">Questions</div>
+                <div class="score-value">{{ results.total_questions }}</div>
+            </div>
+        </div>
+        
+        <div class="results-section">
+            <h2 class="section-title">📝 Detailed Responses</h2>
+            
+            {% for response in results.responses %}
+            <div class="question-item">
+                <div class="question-header">
+                    <span class="question-number">Question {{ loop.index }}</span>
+                    <span class="question-score">Score: {{ response.evaluation.score }}/100</span>
+                </div>
+                
+                <div class="question-text">
+                    {{ response.question.question if response.question.question else response.question }}
+                </div>
+                
+                <div class="answer-label">Your Answer:</div>
+                <div class="answer-text">{{ response.answer }}</div>
+                
+                {% if response.evaluation.feedback %}
+                <div class="feedback">
+                    <div class="feedback-title">💡 Feedback:</div>
+                    <div class="feedback-text">{{ response.evaluation.feedback }}</div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="action-buttons">
+            <a href="{{ url_for('select_interview_type') }}" class="btn btn-primary">
+                🔄 Practice Again
+            </a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                🏠 Back to Home
+            </a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Mock Interview - AI Resume Screener</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .interview-start {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        
+        .interview-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+        }
+        
+        .interview-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .interview-header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .resume-selector {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .resume-card {
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .resume-card:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+        
+        .resume-card.selected {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+        
+        .resume-card input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.3);
+        }
+        
+        .interview-settings {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .settings-group {
+            margin-bottom: 25px;
+        }
+        
+        .settings-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .slider {
+            flex: 1;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        .slider-value {
+            font-weight: bold;
+            color: #667eea;
+            min-width: 40px;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .feature-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-start:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container interview-start">
+        <div class="interview-header">
+            <h1>🎤 AI Mock Interview</h1>
+            <p>Get personalized interview questions based on your resume skills</p>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">💼</div>
+                <h3>Skill-Based Questions</h3>
+                <p>Questions tailored to your resume skills</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Multi-Category</h3>
+                <p>Technical, HR, and Behavioral questions</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>AI Evaluation</h3>
+                <p>Get detailed feedback on your responses</p>
+            </div>
+        </div>
+        
+        <form method="POST" action="{{ url_for('interview.generate') }}" id="interviewForm">
+            <div class="resume-selector">
+                <h2>📄 Select Your Resume</h2>
+                <p style="color: #666; margin-bottom: 20px;">Choose which resume to base your interview on</p>
+                
+                {% for resume in resumes %}
+                <div class="resume-card" onclick="selectResume({{ resume.id }})">
+                    <input type="radio" name="resume_id" value="{{ resume.id }}" id="resume_{{ resume.id }}" required>
+                    <label for="resume_{{ resume.id }}" style="cursor: pointer; display: inline;">
+                        <strong>{{ resume.filename }}</strong> - 
+                        Uploaded {{ resume.uploaded_at.strftime('%B %d, %Y') }}
+                        <br>
+                        <small style="color: #666;">{{ resume.skills|length if resume.skills else 0 }} skills detected</small>
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="interview-settings">
+                <h2>⚙️ Interview Settings</h2>
+                <p style="color: #666; margin-bottom: 25px;">Customize your interview experience</p>
+                
+                <div class="settings-group">
+                    <label for="num_technical">Technical Questions</label>
+                    <div class="slider-container">
+                        <input type="range" id="num_technical" name="num_technical" 
+                               min="3" max="10" value="5" class="slider">
+                        <span class="slider-value" id="tech_value">5</span>
+                    </div>
+                </div>
+                
+                <div class="settings-group">
+                    <label for="num_hr">HR Questions</label>
+                    <div class="slider-container">
+                        <input type="range" id="num_hr" name="num_hr" 
+                               min="2" max="8" value="3" class="slider">
+                        <span class="slider-value" id="hr_value">3</span>
+                    </div>
+                </div>
+                
+                <div class="settings-group">
+                    <label for="num_behavioral">Behavioral Questions</label>
+                    <div class="slider-container">
+                        <input type="range" id="num_behavioral" name="num_behavioral" 
+                               min="2" max="8" value="3" class="slider">
+                        <span class="slider-value" id="behavioral_value">3</span>
+                    </div>
+                </div>
+                
+                <div style="background: #f0f3ff; padding: 15px; border-radius: 8px; margin-top: 20px;">
+                    <strong>Total Questions: <span id="total_questions">11</span></strong><br>
+                    <small style="color: #666;">Estimated Duration: <span id="estimated_duration">55 minutes</span></small>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-start">🚀 Start Interview</button>
+        </form>
+    </div>
+    
+    <script>
+        function selectResume(resumeId) {
+            document.querySelectorAll('.resume-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            document.getElementById('resume_' + resumeId).checked = true;
+        }
+        
+        // Update slider values
+        const techSlider = document.getElementById('num_technical');
+        const hrSlider = document.getElementById('num_hr');
+        const behavioralSlider = document.getElementById('num_behavioral');
+        
+        techSlider.oninput = function() {
+            document.getElementById('tech_value').textContent = this.value;
+            updateTotal();
+        }
+        
+        hrSlider.oninput = function() {
+            document.getElementById('hr_value').textContent = this.value;
+            updateTotal();
+        }
+        
+        behavioralSlider.oninput = function() {
+            document.getElementById('behavioral_value').textContent = this.value;
+            updateTotal();
+        }
+        
+        function updateTotal() {
+            const tech = parseInt(techSlider.value);
+            const hr = parseInt(hrSlider.value);
+            const behavioral = parseInt(behavioralSlider.value);
+            const total = tech + hr + behavioral;
+            
+            document.getElementById('total_questions').textContent = total;
+            
+            // Calculate duration (tech: 5min, hr: 3min, behavioral: 5min)
+            const minutes = (tech * 5) + (hr * 3) + (behavioral * 5);
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            
+            let duration = '';
+            if (hours > 0) {
+                duration = hours + ' hour' + (hours > 1 ? 's' : '');
+                if (mins > 0) duration += ' ' + mins + ' minutes';
+            } else {
+                duration = minutes + ' minutes';
+            }
+            
+            document.getElementById('estimated_duration').textContent = duration;
+        }
+    </script>
+</body>
+</html>

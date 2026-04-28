@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ resume.header.name }} - Resume</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Calibri', 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #000;
+            background: #fff;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 40px 60px;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+        
+        .contact-info {
+            font-size: 10px;
+            margin-top: 5px;
+        }
+        
+        .contact-info a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+        
+        .section {
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 1px solid #000;
+            padding-bottom: 3px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .profile-text {
+            font-size: 11px;
+            text-align: justify;
+            line-height: 1.5;
+        }
+        
+        .education-item, .experience-item, .project-item {
+            margin-bottom: 12px;
+        }
+        
+        .edu-header, .exp-header, .project-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            margin-bottom: 3px;
+        }
+        
+        .edu-degree, .exp-title, .project-name {
+            font-weight: bold;
+        }
+        
+        .edu-school, .exp-company {
+            font-style: italic;
+            font-size: 10px;
+            margin-bottom: 2px;
+        }
+        
+        .edu-details {
+            font-size: 10px;
+            color: #333;
+        }
+        
+        .skills-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 8px 15px;
+            font-size: 11px;
+        }
+        
+        .skill-label {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        
+        .skill-value {
+            text-align: left;
+        }
+        
+        .experience-bullets, .project-bullets {
+            margin-left: 20px;
+            margin-top: 5px;
+        }
+        
+        .experience-bullets li, .project-bullets li {
+            font-size: 10px;
+            margin-bottom: 3px;
+            line-height: 1.4;
+        }
+        
+        .activities-list {
+            margin-left: 20px;
+        }
+        
+        .activities-list li {
+            font-size: 10px;
+            margin-bottom: 3px;
+            line-height: 1.4;
+        }
+        
+        @media print {
+            body {
+                padding: 20px 40px;
+            }
+        }
+        
+        /* Editable styles */
+        [contenteditable="true"]:hover {
+            background-color: #fffacd;
+            outline: 1px dashed #999;
+        }
+        
+        [contenteditable="true"]:focus {
+            background-color: #fff;
+            outline: 2px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1 contenteditable="true">{{ resume.header.name }}</h1>
+        <div class="contact-info">
+            <span contenteditable="true">{{ resume.header.phone }}</span> • 
+            <span contenteditable="true">{{ resume.header.location }}</span><br>
+            <a href="mailto:{{ resume.header.email }}" contenteditable="true">{{ resume.header.email }}</a> • 
+            {% if resume.header.github %}
+            <a href="https://{{ resume.header.github }}" contenteditable="true">{{ resume.header.github }}</a> • 
+            {% endif %}
+            {% if resume.header.linkedin %}
+            <a href="https://{{ resume.header.linkedin }}" contenteditable="true">{{ resume.header.linkedin }}</a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Profile -->
+    <div class="section">
+        <div class="section-title">PROFILE</div>
+        <p class="profile-text" contenteditable="true">{{ resume.professional_summary }}</p>
+    </div>
+    
+    <!-- Education -->
+    <div class="section">
+        <div class="section-title">EDUCATION</div>
+        {% for edu in resume.education %}
+        <div class="education-item">
+            <div class="edu-header">
+                <div class="edu-degree" contenteditable="true"><strong>{{ edu.degree }}</strong></div>
+                <div contenteditable="true">Expected {{ edu.graduation }}</div>
+            </div>
+            <div class="edu-school" contenteditable="true">{{ edu.university }}{% if edu.location %}, {{ edu.location }}{% endif %}</div>
+            {% if edu.gpa or edu.honors %}
+            <div class="edu-details">
+                {% if edu.gpa %}<span contenteditable="true">Current Percentage: {{ edu.gpa }}</span>{% endif %}
+                {% if edu.honors %}<span contenteditable="true"> | {{ edu.honors }}</span>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Skills -->
+    <div class="section">
+        <div class="section-title">SKILLS</div>
+        <div class="skills-grid">
+            <div class="skill-label">Technical Skills:</div>
+            <div class="skill-value" contenteditable="true">
+                {% if resume.technical_skills %}
+                    {% for category, skills in resume.technical_skills.items() %}
+                        {% if skills %}{{ skills|join(', ') }}{% if not loop.last %}, {% endif %}{% endif %}
+                    {% endfor %}
+                {% else %}
+                    {{ resume.core_competencies|join(', ') }}
+                {% endif %}
+            </div>
+            <div class="skill-label">Soft Skills:</div>
+            <div class="skill-value" contenteditable="true">Time Management, Team Work, Adaptability, Problem Solving, Communication</div>
+        </div>
+    </div>
+    
+    <!-- Experience -->
+    <div class="section">
+        <div class="section-title">EXPERIENCE</div>
+        {% for exp in resume.work_experience %}
+        <div class="experience-item">
+            <div class="exp-header">
+                <div class="exp-title" contenteditable="true"><strong>{{ exp.title }}</strong></div>
+                <div contenteditable="true">{{ exp.dates }}</div>
+            </div>
+            <div class="exp-company" contenteditable="true">{{ exp.company }}{% if exp.location %}, {{ exp.location }}{% endif %}</div>
+            <ul class="experience-bullets">
+                {% for achievement in exp.achievements %}
+                <li contenteditable="true">{{ achievement }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Projects -->
+    {% if resume.projects %}
+    <div class="section">
+        <div class="section-title">PROJECTS</div>
+        {% for project in resume.projects %}
+        <div class="project-item">
+            <div class="project-header">
+                <div class="project-name" contenteditable="true"><strong>{{ project.name }}</strong></div>
+            </div>
+            {% if project.tech %}
+            <div style="font-size: 10px; font-style: italic; margin-bottom: 3px;" contenteditable="true">
+                Technologies: {{ project.tech }}
+            </div>
+            {% endif %}
+            <ul class="project-bullets">
+                {% for achievement in project.achievements %}
+                <li contenteditable="true">{{ achievement }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Extra-Curricular Activities -->
+    {% if resume.achievements %}
+    <div class="section">
+        <div class="section-title">EXTRA-CURRICULAR ACTIVITIES</div>
+        <ul class="activities-list">
+            {% for achievement in resume.achievements %}
+            <li contenteditable="true">{{ achievement }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    
+    <!-- Certifications -->
+    {% if resume.certifications %}
+    <div class="section">
+        <div class="section-title">CERTIFICATIONS</div>
+        <ul class="activities-list">
+            {% for cert in resume.certifications %}
+            <li contenteditable="true">{{ cert.name }}{% if cert.issuer %} - {{ cert.issuer }}{% endif %}{% if cert.year %} ({{ cert.year }}){% endif %}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</body>
+</html>

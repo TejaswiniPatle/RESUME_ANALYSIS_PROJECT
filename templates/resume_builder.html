@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Builder</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <span class="logo">📝</span>
+                <div>
+                    <h1>AI Resume Builder</h1>
+                    <p class="subtitle">Get a customized resume template based on your target job</p>
+                </div>
+            </div>
+        </header>
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('main.index') }}">🏠 Home</a></li>
+                <li><a href="{{ url_for('main.resume_builder') }}" class="active">📝 Resume Builder</a></li>
+                <li><a href="{{ url_for('main.about') }}">ℹ️ About</a></li>
+                {% if current_user.is_authenticated %}
+                <li><a href="{{ url_for('main.dashboard') }}">📊 Dashboard</a></li>
+                <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+                {% else %}
+                <li><a href="{{ url_for('auth.login') }}">🔐 Login</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        <main>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" style="background: {% if category == 'error' %}#fee{% else %}#efe{% endif %}; padding: 1rem; margin: 1rem 0; border-radius: 8px; border-left: 4px solid {% if category == 'error' %}#e74c3c{% else %}#27ae60{% endif %};">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="upload-section" style="max-width: 900px; margin: 2rem auto;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2.5rem; border-radius: 12px; margin-bottom: 2rem; text-align: center;">
+                    <h2 style="color: white; font-size: 2em; margin-bottom: 1rem;">🎯 Build Your Perfect Resume</h2>
+                    <p style="font-size: 1.1em; opacity: 0.95;">Paste a job description and get an AI-generated resume template tailored to that specific role</p>
+                </div>
+
+                <div style="background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                    <form action="{{ url_for('generate_template') }}" method="POST">
+                        <div style="margin-bottom: 1.5rem;">
+                            <label for="job_description" style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 0.8rem; font-size: 1.1em;">
+                                📋 Job Description
+                            </label>
+                            <p style="color: #7f8c8d; margin-bottom: 1rem; font-size: 0.95em;">
+                                Paste the complete job description including requirements, responsibilities, and qualifications
+                            </p>
+                            <textarea 
+                                name="job_description" 
+                                id="job_description" 
+                                rows="15" 
+                                required
+                                placeholder="Example:&#10;&#10;Job Title: Software Engineer&#10;&#10;We are looking for a talented Software Engineer to join our team...&#10;&#10;Responsibilities:&#10;• Develop and maintain web applications&#10;• Collaborate with cross-functional teams&#10;• Write clean, maintainable code&#10;&#10;Requirements:&#10;• Bachelor's degree in Computer Science&#10;• 2+ years of experience with Python, JavaScript&#10;• Experience with React, Node.js&#10;• Strong problem-solving skills"
+                                style="width: 100%; padding: 1rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1em; font-family: inherit; resize: vertical; transition: border-color 0.3s;"
+                                onfocus="this.style.borderColor='#667eea'"
+                                onblur="this.style.borderColor='#ddd'"
+                            ></textarea>
+                        </div>
+
+                        <div style="margin-bottom: 1.5rem;">
+                            <label style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 0.8rem; font-size: 1.1em;">
+                                🎨 Choose Resume Type
+                            </label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <label id="option-complete" class="resume-option active" style="display: block; padding: 1.2rem; border: 2px solid #667eea; border-radius: 8px; cursor: pointer; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; transition: all 0.3s;">
+                                    <input type="radio" name="view_type" value="complete" id="radio-complete" checked style="margin-right: 0.5rem; cursor: pointer;">
+                                    <strong style="cursor: pointer;">📄 Complete Professional Resume</strong>
+                                    <p style="margin: 0.5rem 0 0 0; font-size: 0.9em; opacity: 0.9; cursor: pointer;">Get a full, industry-level resume with real content examples</p>
+                                </label>
+                                <label id="option-template" class="resume-option" style="display: block; padding: 1.2rem; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; background: white; transition: all 0.3s;">
+                                    <input type="radio" name="view_type" value="template" id="radio-template" style="margin-right: 0.5rem; cursor: pointer;">
+                                    <strong style="cursor: pointer; color: #2c3e50;">📋 Template Guide</strong>
+                                    <p style="margin: 0.5rem 0 0 0; font-size: 0.9em; color: #7f8c8d; cursor: pointer;">Get tips, templates, and guidance to build your resume</p>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                            <h4 style="color: #2c3e50; margin-bottom: 1rem;">💡 What You'll Get (Complete Resume):</h4>
+                            <ul style="color: #555; line-height: 2;">
+                                <li>✅ <strong>Complete professional resume</strong> with industry-level content</li>
+                                <li>✅ <strong>Tailored summary</strong> matching the job requirements</li>
+                                <li>✅ <strong>Detailed work experience</strong> with quantified achievements</li>
+                                <li>✅ <strong>Technical skills organized</strong> by category</li>
+                                <li>✅ <strong>Project examples</strong> with technologies and impact</li>
+                                <li>✅ <strong>Education, certifications,</strong> and awards sections</li>
+                                <li>✅ <strong>Ready to download</strong> as PDF or copy to edit</li>
+                            </ul>
+                        </div>
+
+                        <button type="submit" class="upload-btn" style="width: 100%; padding: 1.2rem; font-size: 1.1em; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; cursor: pointer;">
+                            🚀 Generate My Professional Resume
+                        </button>
+                    </form>
+                </div>
+
+                <div style="background: #fff3cd; border-left: 4px solid #f39c12; padding: 1.5rem; border-radius: 8px; margin-top: 2rem;">
+                    <h4 style="color: #856404; margin-bottom: 0.8rem;">📌 Pro Tips:</h4>
+                    <ul style="color: #856404; line-height: 1.8;">
+                        <li>Include the complete job description for better results</li>
+                        <li>The generated resume uses industry-standard formats and content</li>
+                        <li>Replace [bracketed items] with your actual information</li>
+                        <li>Customize the examples to match your real experience</li>
+                        <li>Download as PDF and edit in your preferred word processor</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+        
+        <script>
+            // Handle resume type selection
+            document.addEventListener('DOMContentLoaded', function() {
+                const radioComplete = document.getElementById('radio-complete');
+                const radioTemplate = document.getElementById('radio-template');
+                const optionComplete = document.getElementById('option-complete');
+                const optionTemplate = document.getElementById('option-template');
+                
+                // Function to update styles
+                function updateSelection(selectedType) {
+                    if (selectedType === 'complete') {
+                        // Style for Complete Resume (selected)
+                        optionComplete.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                        optionComplete.style.color = 'white';
+                        optionComplete.style.borderColor = '#667eea';
+                        optionComplete.style.transform = 'scale(1.02)';
+                        optionComplete.style.boxShadow = '0 4px 15px rgba(102, 126, 234, 0.3)';
+                        
+                        // Update text colors in complete option
+                        const completeStrong = optionComplete.querySelector('strong');
+                        const completeP = optionComplete.querySelector('p');
+                        if (completeStrong) completeStrong.style.color = 'white';
+                        if (completeP) completeP.style.color = 'white';
+                        
+                        // Style for Template (unselected)
+                        optionTemplate.style.background = 'white';
+                        optionTemplate.style.color = '#2c3e50';
+                        optionTemplate.style.borderColor = '#ddd';
+                        optionTemplate.style.transform = 'scale(1)';
+                        optionTemplate.style.boxShadow = 'none';
+                        
+                        // Update text colors in template option
+                        const templateStrong = optionTemplate.querySelector('strong');
+                        const templateP = optionTemplate.querySelector('p');
+                        if (templateStrong) templateStrong.style.color = '#2c3e50';
+                        if (templateP) templateP.style.color = '#7f8c8d';
+                    } else {
+                        // Style for Template (selected)
+                        optionTemplate.style.background = '#f0f3ff';
+                        optionTemplate.style.color = '#2c3e50';
+                        optionTemplate.style.borderColor = '#667eea';
+                        optionTemplate.style.transform = 'scale(1.02)';
+                        optionTemplate.style.boxShadow = '0 4px 15px rgba(102, 126, 234, 0.3)';
+                        
+                        // Update text colors
+                        const templateStrong = optionTemplate.querySelector('strong');
+                        const templateP = optionTemplate.querySelector('p');
+                        if (templateStrong) templateStrong.style.color = '#667eea';
+                        if (templateP) templateP.style.color = '#2c3e50';
+                        
+                        // Style for Complete (unselected)
+                        optionComplete.style.background = 'white';
+                        optionComplete.style.color = '#2c3e50';
+                        optionComplete.style.borderColor = '#ddd';
+                        optionComplete.style.transform = 'scale(1)';
+                        optionComplete.style.boxShadow = 'none';
+                        
+                        // Update text colors
+                        const completeStrong = optionComplete.querySelector('strong');
+                        const completeP = optionComplete.querySelector('p');
+                        if (completeStrong) completeStrong.style.color = '#2c3e50';
+                        if (completeP) completeP.style.color = '#7f8c8d';
+                    }
+                }
+                
+                // Add click handlers to the entire label
+                optionComplete.addEventListener('click', function(e) {
+                    radioComplete.checked = true;
+                    updateSelection('complete');
+                });
+                
+                optionTemplate.addEventListener('click', function(e) {
+                    radioTemplate.checked = true;
+                    updateSelection('template');
+                });
+                
+                // Also listen to radio button changes directly
+                radioComplete.addEventListener('change', function() {
+                    if (this.checked) updateSelection('complete');
+                });
+                
+                radioTemplate.addEventListener('change', function() {
+                    if (this.checked) updateSelection('template');
+                });
+                
+                // Set initial state
+                updateSelection('complete');
+            });
+        </script>
+    </div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% block title %}User Details{% endblock %}
+{% block content %}
+<div class="admin-header"><div><h1> User Details</h1><p>{{ user.full_name or user.username }}</p></div><div class="header-actions"><a href="{{ url_for('admin.manage_users') }}" class="btn btn-secondary"><span></span> Back to Users</a></div></div>
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+    <div class="stat-card"><div class="stat-header"><h3>RESUMES</h3><span class="stat-icon"></span></div><div class="stat-value">{{ user.resumes|length }}</div></div>
+    <div class="stat-card orange"><div class="stat-header"><h3>APPLICATIONS</h3><span class="stat-icon"></span></div><div class="stat-value">{{ user.applications|length }}</div></div>
+</div>
+<div class="content-card">
+    <h2 style="margin-bottom: 20px;"> User Information</h2>
+    <table style="width: 100%; max-width: 600px;"><tr><td style="padding: 10px; font-weight: bold; width: 150px;">Username:</td><td style="padding: 10px;">{{ user.username }}</td></tr><tr><td style="padding: 10px; font-weight: bold;">Full Name:</td><td style="padding: 10px;">{{ user.full_name or 'N/A' }}</td></tr><tr><td style="padding: 10px; font-weight: bold;">Email:</td><td style="padding: 10px;">{{ user.email }}</td></tr><tr><td style="padding: 10px; font-weight: bold;">Registered:</td><td style="padding: 10px;">{{ user.created_at.strftime('%B %d, %Y at %I:%M %p') if user.created_at else 'N/A' }}</td></tr><tr><td style="padding: 10px; font-weight: bold;">Admin:</td><td style="padding: 10px;">{% if user.is_admin %}<span class="badge badge-success">Yes</span>{% else %}<span class="badge badge-danger">No</span>{% endif %}</td></tr></table>
+</div>
+{% if user.applications %}
+<div class="content-card">
+    <h2 style="margin-bottom: 20px;"> Applications</h2>
+    <div class="table-wrapper"><table><thead><tr><th>Job</th><th>Company</th><th>Applied</th><th>Status</th></tr></thead><tbody>{% for app in user.applications %}<tr><td>{{ app.job.title }}</td><td>{{ app.job.company }}</td><td>{{ app.applied_at.strftime('%b %d, %Y') }}</td><td>{% if app.status == 'pending' %}<span class="badge badge-warning">Pending</span>{% elif app.status == 'accepted' %}<span class="badge badge-success">Accepted</span>{% else %}<span class="badge badge-danger">Rejected</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endif %}
+{% endblock %}

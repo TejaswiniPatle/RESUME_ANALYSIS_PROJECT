@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Interview Type</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Choose your interview type - Technical, HR, Behavioral, Data Science, or Web Development">
+    <meta name="theme-color" content="#667eea">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .interview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .interview-card {
+            background: white;
+            border-radius: 15px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+        
+        .interview-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            border-color: #667eea;
+        }
+        
+        .card-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .card-description {
+            color: #7f8c8d;
+            font-size: 1.05em;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .card-details {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+            margin-top: 20px;
+        }
+        
+        .detail {
+            text-align: center;
+        }
+        
+        .detail-label {
+            color: #95a5a6;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .btn-start {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 10px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .btn-start:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1em;
+            padding: 12px 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        
+        .back-link a:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Choose Your Interview Type</h1>
+            <p>Select the type of interview you want to practice</p>
+        </div>
+        
+        <div class="interview-grid">
+            <!-- Technical Interview -->
+            <div class="interview-card">
+                <div class="card-icon">💻</div>
+                <h2 class="card-title">Technical Interview</h2>
+                <p class="card-description">Python, JavaScript, algorithms, data structures, and system design questions</p>
+                
+                <div class="card-details">
+                    <div class="detail">
+                        <div class="detail-label">Questions</div>
+                        <div class="detail-value">8-10</div>
+                    </div>
+                    <div class="detail">
+                        <div class="detail-label">Duration</div>
+                        <div class="detail-value">30 min</div>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('interview.start_practice', interview_type='technical') }}" class="btn-start">
+                    ▶️ Start Interview
+                </a>
+            </div>
+            
+            <!-- HR Interview -->
+            <div class="interview-card">
+                <div class="card-icon">👔</div>
+                <h2 class="card-title">HR Interview</h2>
+                <p class="card-description">Tell me about yourself, strengths, weaknesses, and career goals</p>
+                
+                <div class="card-details">
+                    <div class="detail">
+                        <div class="detail-label">Questions</div>
+                        <div class="detail-value">8-10</div>
+                    </div>
+                    <div class="detail">
+                        <div class="detail-label">Duration</div>
+                        <div class="detail-value">25 min</div>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('interview.start_practice', interview_type='hr') }}" class="btn-start">
+                    ▶️ Start Interview
+                </a>
+            </div>
+            
+            <!-- Behavioral Interview -->
+            <div class="interview-card">
+                <div class="card-icon">🤝</div>
+                <h2 class="card-title">Behavioral Interview</h2>
+                <p class="card-description">STAR method questions about teamwork, leadership, and problem solving</p>
+                
+                <div class="card-details">
+                    <div class="detail">
+                        <div class="detail-label">Questions</div>
+                        <div class="detail-value">8-10</div>
+                    </div>
+                    <div class="detail">
+                        <div class="detail-label">Duration</div>
+                        <div class="detail-value">30 min</div>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('interview.start_practice', interview_type='behavioral') }}" class="btn-start">
+                    ▶️ Start Interview
+                </a>
+            </div>
+            
+            <!-- Data Science Interview -->
+            <div class="interview-card">
+                <div class="card-icon">📊</div>
+                <h2 class="card-title">Data Science Interview</h2>
+                <p class="card-description">Machine learning, statistics, Python, SQL, and data analysis</p>
+                
+                <div class="card-details">
+                    <div class="detail">
+                        <div class="detail-label">Questions</div>
+                        <div class="detail-value">8-10</div>
+                    </div>
+                    <div class="detail">
+                        <div class="detail-label">Duration</div>
+                        <div class="detail-value">35 min</div>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('interview.start_practice', interview_type='data-science') }}" class="btn-start">
+                    ▶️ Start Interview
+                </a>
+            </div>
+            
+            <!-- Web Development Interview -->
+            <div class="interview-card">
+                <div class="card-icon">🌐</div>
+                <h2 class="card-title">Web Development Interview</h2>
+                <p class="card-description">JavaScript, React, Node.js, REST APIs, and web technologies</p>
+                
+                <div class="card-details">
+                    <div class="detail">
+                        <div class="detail-label">Questions</div>
+                        <div class="detail-value">8-10</div>
+                    </div>
+                    <div class="detail">
+                        <div class="detail-label">Duration</div>
+                        <div class="detail-value">35 min</div>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('interview.start_practice', interview_type='web-development') }}" class="btn-start">
+                    ▶️ Start Interview
+                </a>
+            </div>
+            
+            <!-- Mixed Interview -->
+            <div class="interview-card">
+                <div class="card-icon">🎯</div>
+                <h2 class="card-title">Mixed Interview</h2>
+                <p class="card-description">Combination of technical, HR, and behavioral questions</p>
+                
+                <div class="card-details">
+                    <div class="detail">
+                        <div class="detail-label">Questions</div>
+                        <div class="detail-value">11-13</div>
+                    </div>
+                    <div class="detail">
+                        <div class="detail-label">Duration</div>
+                        <div class="detail-value">40 min</div>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('interview.start_practice', interview_type='mixed') }}" class="btn-start">
+                    ▶️ Start Interview
+                </a>
+            </div>
+        </div>
+        
+        <div class="back-link">
+            <a href="{{ url_for('main.index') }}">← Back to Home</a>
+        </div>
+    </div>
+    
+    <!-- PWA Installation Script -->
+    <script src="{{ url_for('static', filename='install-pwa.js') }}"></script>
+</body>
+</html>

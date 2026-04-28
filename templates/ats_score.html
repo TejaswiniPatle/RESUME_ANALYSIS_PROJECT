@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS Score Result - {{ filename }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .score-indicator {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 2rem auto;
+        }
+        .score-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            font-weight: bold;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .score-excellent { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; }
+        .score-good { background: linear-gradient(135deg, #3498db, #5dade2); color: white; }
+        .score-fair { background: linear-gradient(135deg, #f39c12, #f8c471); color: white; }
+        .score-poor { background: linear-gradient(135deg, #e74c3c, #ec7063); color: white; }
+        
+        .progress-bar {
+            background: #ecf0f1;
+            border-radius: 10px;
+            height: 24px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            transition: width 0.8s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85em;
+        }
+        
+        .feedback-item {
+            margin: 0.8rem 0;
+            padding: 0.8rem 1rem;
+            border-radius: 6px;
+            border-left: 3px solid #3498db;
+            background: #f8f9fa;
+            font-size: 1em;
+            line-height: 1.6;
+        }
+        .feedback-item.success { border-left-color: #27ae60; background: #eafaf1; }
+        .feedback-item.warning { border-left-color: #f39c12; background: #fef5e7; }
+        .feedback-item.error { border-left-color: #e74c3c; background: #fadbd8; }
+        
+        .ats-tips {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+        }
+        .tip-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .tip-card {
+            background: rgba(255,255,255,0.15);
+            padding: 1.2rem;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+        .tip-card h4 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.1em;
+        }
+        .tip-card p {
+            margin: 0;
+            font-size: 0.95em;
+            opacity: 0.95;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <span class="logo">✅</span>
+                <div>
+                    <h1>ATS Score Analysis</h1>
+                    <p class="subtitle">Professional Resume Screening Report</p>
+                </div>
+            </div>
+        </header>
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('main.index') }}">🏠 Home</a></li>
+                <li><a href="{{ url_for('main.about') }}">ℹ️ About</a></li>
+            </ul>
+        </nav>
+        <main>
+            <div class="upload-section" style="max-width: 900px; margin: 2rem auto;">
+                
+                <!-- File Name Header -->
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h2 style="color: #2c3e50; font-weight: 700; letter-spacing: 0.3px;">
+                        📄 {{ filename }}
+                    </h2>
+                </div>
+                
+                <!-- Overall Score Display -->
+                <div class="score-indicator">
+                    <div class="score-circle {% if ats_score >= 80 %}score-excellent{% elif ats_score >= 60 %}score-good{% elif ats_score >= 40 %}score-fair{% else %}score-poor{% endif %}">
+                        {{ ats_score }}<span style="font-size: 0.4em;">/100</span>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin: 1.5rem 0;">
+                    {% if grade %}
+                    <div style="font-size: 1.4em; color: #2c3e50; font-weight: 600; margin-bottom: 0.5rem;">
+                        Grade: {{ grade }}
+                    </div>
+                    {% endif %}
+                    <p style="color: {% if ats_score >= 80 %}#27ae60{% elif ats_score >= 60 %}#3498db{% elif ats_score >= 40 %}#f39c12{% else %}#e74c3c{% endif %}; font-size: 1.1em; font-weight: 500;">
+                        {% if ats_score >= 80 %}
+                            🎯 Excellent! Your resume is highly ATS-compatible
+                        {% elif ats_score >= 60 %}
+                            ✅ Good! Resume should pass most ATS systems
+                        {% elif ats_score >= 40 %}
+                            ⚠️ Fair - Consider improvements for better ATS compatibility
+                        {% else %}
+                            ❌ Needs Work - Make critical changes for ATS success
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <!-- Score Breakdown with Progress Bars -->
+                {% if breakdown %}
+                <div style="background: white; padding: 2rem; border-radius: 12px; margin: 2rem 0; box-shadow: 0 2px 15px rgba(0,0,0,0.08);">
+                    <h3 style="color: #2c3e50; margin-bottom: 1.5rem; font-size: 1.4em;">📊 Detailed Score Breakdown</h3>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 600; color: #2c3e50;">Resume Length</span>
+                            <span style="font-weight: 600; color: #7f8c8d;">{{ "%.1f"|format(breakdown.length) }}/15</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ (breakdown.length / 15 * 100)|int }}%;">
+                                {{ (breakdown.length / 15 * 100)|int }}%
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 600; color: #2c3e50;">Structure & Format</span>
+                            <span style="font-weight: 600; color: #7f8c8d;">{{ "%.1f"|format(breakdown.structure) }}/20</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ (breakdown.structure / 20 * 100)|int }}%;">
+                                {{ (breakdown.structure / 20 * 100)|int }}%
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 600; color: #2c3e50;">Skills Detected</span>
+                            <span style="font-weight: 600; color: #7f8c8d;">{{ "%.1f"|format(breakdown.skills) }}/25</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ (breakdown.skills / 25 * 100)|int }}%;">
+                                {{ (breakdown.skills / 25 * 100)|int }}%
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 600; color: #2c3e50;">Content Quality</span>
+                            <span style="font-weight: 600; color: #7f8c8d;">{{ "%.1f"|format(breakdown.quality) }}/20</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ (breakdown.quality / 20 * 100)|int }}%;">
+                                {{ (breakdown.quality / 20 * 100)|int }}%
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 600; color: #2c3e50;">⭐ ATS Compatibility</span>
+                            <span style="font-weight: 600; color: #7f8c8d;">{{ "%.1f"|format(breakdown.ats) }}/20</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ (breakdown.ats / 20 * 100)|int }}%; background: linear-gradient(90deg, #e74c3c, #f39c12, #27ae60);">
+                                {{ (breakdown.ats / 20 * 100)|int }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Detailed Feedback -->
+                {% if feedback and feedback|length > 0 %}
+                <div style="background: white; padding: 2rem; border-radius: 12px; margin: 2rem 0; box-shadow: 0 2px 15px rgba(0,0,0,0.08);">
+                    <h3 style="color: #2c3e50; margin-bottom: 1.5rem; font-size: 1.4em;">💡 Actionable Recommendations</h3>
+                    <div>
+                        {% for tip in feedback %}
+                        <div class="feedback-item {% if '✅' in tip or '🎯' in tip %}success{% elif '⚠️' in tip %}warning{% elif '❌' in tip %}error{% endif %}">
+                            {{ tip }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- ATS Tips Section -->
+                <div class="ats-tips">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.5em;">🎓 What ATS Systems Look For</h3>
+                    <p style="margin: 0 0 1rem 0; opacity: 0.95;">Understanding ATS (Applicant Tracking Systems) helps you optimize your resume for better job application success.</p>
+                    
+                    <div class="tip-grid">
+                        <div class="tip-card">
+                            <h4>📝 Standard Sections</h4>
+                            <p>Use clear headers: Experience, Education, Skills. ATS looks for these exact terms.</p>
+                        </div>
+                        <div class="tip-card">
+                            <h4>🔑 Keywords</h4>
+                            <p>Include job-specific technical skills and industry terms that match the job description.</p>
+                        </div>
+                        <div class="tip-card">
+                            <h4>📧 Contact Info</h4>
+                            <p>Always include email and phone number in a standard format at the top.</p>
+                        </div>
+                        <div class="tip-card">
+                            <h4>📊 Quantify Results</h4>
+                            <p>Use numbers, percentages, and metrics to show your impact and achievements.</p>
+                        </div>
+                        <div class="tip-card">
+                            <h4>🎯 Action Verbs</h4>
+                            <p>Start bullet points with strong verbs: Developed, Led, Managed, Implemented.</p>
+                        </div>
+                        <div class="tip-card">
+                            <h4>✨ Clean Format</h4>
+                            <p>Avoid complex tables, graphics, and special characters that confuse ATS systems.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Call to Action -->
+                <div style="text-align: center; margin: 2.5rem 0;">
+                    <a href="{{ url_for('main.index') }}" class="upload-btn" style="display: inline-block; padding: 1rem 2rem; font-size: 1.1em;">
+                        🔄 Check Another Resume
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Animate progress bars on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>

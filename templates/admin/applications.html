@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}Manage Applications{% endblock %}
+{% block content %}
+<div class="admin-header"><div><h1> Manage Applications</h1><p>Review and manage job applications</p></div></div>
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+    <div class="stat-card"><div class="stat-header"><h3>TOTAL</h3><span class="stat-icon"></span></div><div class="stat-value">{{ applications|length }}</div></div>
+    <div class="stat-card orange"><div class="stat-header"><h3>PENDING</h3><span class="stat-icon"></span></div><div class="stat-value">{{ applications|selectattr('status', 'equalto', 'pending')|list|length }}</div></div>
+    <div class="stat-card green"><div class="stat-header"><h3>ACCEPTED</h3><span class="stat-icon"></span></div><div class="stat-value">{{ applications|selectattr('status', 'equalto', 'accepted')|list|length }}</div></div>
+    <div class="stat-card red"><div class="stat-header"><h3>REJECTED</h3><span class="stat-icon"></span></div><div class="stat-value">{{ applications|selectattr('status', 'equalto', 'rejected')|list|length }}</div></div>
+</div>
+<div class="content-card">
+    <h2 style="margin-bottom: 20px;"> All Applications</h2>
+    {% if applications %}<div class="table-wrapper"><table><thead><tr><th>Applicant</th><th>Job Title</th><th>Company</th><th>Applied Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>{% for app in applications %}<tr><td><strong>{{ app.user.full_name or app.user.username }}</strong><br><small>{{ app.user.email }}</small></td><td>{{ app.job.title }}</td><td>{{ app.job.company }}</td><td>{{ app.applied_at.strftime('%b %d, %Y') }}</td><td>{% if app.status == 'pending' %}<span class="badge badge-warning"> Pending</span>{% elif app.status == 'accepted' %}<span class="badge badge-success"> Accepted</span>{% else %}<span class="badge badge-danger"> Rejected</span>{% endif %}</td><td><form method="post" action="{{ url_for('admin.update_application_status', app_id=app.id) }}" style="display: flex; gap: 5px;"><select name="status" class="form-control" style="width: auto; padding: 6px; font-size: 12px;"><option value="pending" {% if app.status == 'pending' %}selected{% endif %}>Pending</option><option value="accepted" {% if app.status == 'accepted' %}selected{% endif %}>Accepted</option><option value="rejected" {% if app.status == 'rejected' %}selected{% endif %}>Rejected</option></select><button type="submit" class="btn btn-primary btn-sm">Update</button></form></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><div class="empty-state-icon"></div><h3>No Applications Yet</h3><p>Job applications will appear here</p></div>{% endif %}
+</div>
+{% endblock %}

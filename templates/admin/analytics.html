@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="admin-header"><div><h1> Analytics Dashboard</h1><p>Insights and statistics about your platform</p></div></div>
+<div class="stats-grid">
+    <div class="stat-card"><div class="stat-header"><h3>TOTAL USERS</h3><span class="stat-icon"></span></div><div class="stat-value">{{ total_users }}</div><div class="stat-label">Registered users</div></div>
+    <div class="stat-card green"><div class="stat-header"><h3>ACTIVE JOBS</h3><span class="stat-icon"></span></div><div class="stat-value">{{ active_jobs }}</div><div class="stat-label">Currently hiring</div></div>
+    <div class="stat-card purple"><div class="stat-header"><h3>TOTAL RESUMES</h3><span class="stat-icon"></span></div><div class="stat-value">{{ total_resumes }}</div><div class="stat-label">Uploaded resumes</div></div>
+    <div class="stat-card orange"><div class="stat-header"><h3>APPLICATIONS</h3><span class="stat-icon"></span></div><div class="stat-value">{{ total_applications }}</div><div class="stat-label">Job applications</div></div>
+</div>
+<div class="content-card">
+    <h2 style="margin-bottom: 20px;"> Application Trends</h2>
+    <p style="color: #7f8c8d;">Application statistics and trends over time</p>
+    <div style="padding: 40px; text-align: center; background: #f8f9fa; border-radius: 10px; margin-top: 20px;">
+        <p style="font-size: 48px; margin-bottom: 20px;"></p>
+        <h3 style="color: #2c3e50; margin-bottom: 10px;">Analytics Coming Soon</h3>
+        <p style="color: #7f8c8d;">Detailed charts and visualizations will be available here</p>
+    </div>
+</div>
+{% endblock %}

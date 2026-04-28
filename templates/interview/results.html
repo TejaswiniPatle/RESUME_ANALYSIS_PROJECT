@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Results - AI Resume Screener</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .results-container {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        
+        .results-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .overall-score {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .grade-badge {
+            display: inline-block;
+            padding: 10px 30px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 25px;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .score-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .score-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .score-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .score-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .score-technical { color: #1976d2; }
+        .score-hr { color: #7b1fa2; }
+        .score-behavioral { color: #388e3c; }
+        
+        .circular-progress {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+            position: relative;
+        }
+        
+        .detailed-results {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .question-result {
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .question-score-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .response-text {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .feedback-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .strengths {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .improvements {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ff9800;
+        }
+        
+        .strengths h4, .improvements h4 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .strengths ul, .improvements ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .strengths li::before {
+            content: "✅ ";
+        }
+        
+        .improvements li::before {
+            content: "💡 ";
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container results-container">
+        <div class="results-header">
+            <h1>🎯 Interview Results</h1>
+            <div class="overall-score">{{ interview.overall_score }}/10</div>
+            <div class="grade-badge">Grade: {{ evaluation_data.evaluations.overall_grade if evaluation_data.evaluations else 'N/A' }}</div>
+            <p style="margin-top: 15px; opacity: 0.9;">
+                Completed {{ interview.completed_at.strftime('%B %d, %Y at %I:%M %p') }}
+            </p>
+        </div>
+        
+        <div class="score-breakdown">
+            <div class="score-card">
+                <h3>💻 Technical</h3>
+                <div class="score-value score-technical">{{ interview.technical_score }}/10</div>
+                <p style="color: #666;">{{ evaluation_data.qa_pairs|selectattr('question_type', 'equalto', 'technical')|list|length }} questions</p>
+            </div>
+            <div class="score-card">
+                <h3>👔 HR</h3>
+                <div class="score-value score-hr">{{ interview.hr_score }}/10</div>
+                <p style="color: #666;">{{ evaluation_data.qa_pairs|selectattr('question_type', 'equalto', 'hr')|list|length }} questions</p>
+            </div>
+            <div class="score-card">
+                <h3>🎯 Behavioral</h3>
+                <div class="score-value score-behavioral">{{ interview.behavioral_score }}/10</div>
+                <p style="color: #666;">{{ evaluation_data.qa_pairs|selectattr('question_type', 'equalto', 'behavioral')|list|length }} questions</p>
+            </div>
+        </div>
+        
+        <div class="detailed-results">
+            <h2>📊 Detailed Analysis</h2>
+            <p style="color: #666; margin-bottom: 30px;">
+                {{ evaluation_data.evaluations.summary if evaluation_data.evaluations else 'Review each question below to see detailed feedback.' }}
+            </p>
+            
+            {% if evaluation_data.qa_pairs and evaluation_data.evaluations.individual_evaluations %}
+            {% for i in range(evaluation_data.qa_pairs|length) %}
+            {% set qa = evaluation_data.qa_pairs[i] %}
+            {% set eval = evaluation_data.evaluations.individual_evaluations[i] %}
+            <div class="question-result">
+                <div class="question-header">
+                    <div>
+                        <span class="question-category category-{{ qa.question_type }}">
+                            {{ qa.question_type|title }}
+                        </span>
+                        <h3 style="margin: 10px 0;">{{ qa.question }}</h3>
+                    </div>
+                    <div class="question-score-badge">
+                        {{ eval.overall_score }}/10 ({{ eval.grade }})
+                    </div>
+                </div>
+                
+                <div class="response-text">
+                    <strong>Your Response:</strong><br>
+                    {{ qa.response }}
+                    <div style="margin-top: 10px; color: #666; font-size: 0.9em;">
+                        📝 {{ eval.word_count }} words | {{ eval.sentence_count }} sentences
+                    </div>
+                </div>
+                
+                <div style="background: #f0f3ff; padding: 15px; border-radius: 6px; margin: 15px 0;">
+                    <strong>💬 Feedback:</strong> {{ eval.feedback }}
+                </div>
+                
+                <div class="feedback-section">
+                    <div class="strengths">
+                        <h4>✨ Strengths</h4>
+                        <ul>
+                            {% for strength in eval.strengths %}
+                            <li>{{ strength }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="improvements">
+                        <h4>🔧 Areas for Improvement</h4>
+                        <ul>
+                            {% for improvement in eval.improvements %}
+                            <li>{{ improvement }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 15px; font-size: 0.9em; color: #666;">
+                    <strong>Score Breakdown:</strong> 
+                    Completeness: {{ eval.scores.completeness }}/10 | 
+                    Clarity: {{ eval.scores.clarity }}/10 | 
+                    Confidence: {{ eval.scores.confidence }}/10
+                    {% if eval.scores.technical_depth %}
+                    | Technical Depth: {{ eval.scores.technical_depth }}/10
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+        
+        <div class="action-buttons">
+            <a href="{{ url_for('interview.start') }}" class="btn btn-primary">🔄 Start New Interview</a>
+            <a href="{{ url_for('interview.history') }}" class="btn btn-secondary">📚 View History</a>
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">🏠 Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>
